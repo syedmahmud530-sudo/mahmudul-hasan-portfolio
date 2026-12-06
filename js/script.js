@@ -317,13 +317,13 @@ if (contactForm) {
 
     if (formFeedback) {
       formFeedback.dataset.state = "sending";
-      formFeedback.textContent = "Sending your enquiryâ€¦";
+      formFeedback.textContent = "Sending your enquiry…";
     }
 
     if (submitButton) {
       submitButton.disabled = true;
       if (submitLabel) {
-        submitLabel.textContent = "Sendingâ€¦";
+        submitLabel.textContent = "Sending…";
       }
     }
 
