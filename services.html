@@ -133,6 +133,88 @@
     </section>
     <!-- DEVICE AND DIGITAL SERVICES END -->
 
+    <!-- LIVE DEVICE MARKETPLACE START -->
+    <section class="section section-white" id="device-marketplace"
+      data-device-marketplace
+      data-endpoint="https://script.google.com/macros/s/AKfycbw1CzelWblnfOSnxt9eJaLklVD4NNEQmYFNn6xahHVt_lsBY3-Y85sOZH27ybYZd4BEeQ/exec">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Buy or sell a device</p>
+          <h2 class="section-title">Phone &amp; laptop <span>live listings.</span></h2>
+          <p class="section-lead">Post an available device here and share it directly on WhatsApp. Listings are saved in this browser on your device.</p>
+        </div>
+
+        <div class="device-marketplace-layout">
+          <form class="form-card device-post-form" data-device-post-form hidden>
+            <p class="eyebrow">New listing</p>
+            <h2>Post your <span>device.</span></h2>
+            <p class="form-intro">Fields marked with * are required.</p>
+
+            <div class="form-row">
+              <label for="device-title">Device title <span>*</span></label>
+              <input id="device-title" name="title" type="text" maxlength="80" placeholder="e.g. iPhone 13 or HP Pavilion" required>
+            </div>
+            <div class="form-row">
+              <label for="device-type">Device type <span>*</span></label>
+              <select id="device-type" name="type" required>
+                <option value="">Choose a type</option>
+                <option value="Phone">Phone</option>
+                <option value="Laptop">Laptop</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="device-price">Price (BDT) <span>*</span></label>
+              <input id="device-price" name="price" type="number" min="1" max="10000000" inputmode="numeric" placeholder="e.g. 35000" required>
+            </div>
+            <div class="form-row">
+              <label for="device-condition">Condition <span>*</span></label>
+              <select id="device-condition" name="condition" required>
+                <option value="Used">Used</option>
+                <option value="New">New</option>
+                <option value="Refurbished">Refurbished</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="device-details">Details</label>
+              <textarea id="device-details" name="details" rows="4" maxlength="500" placeholder="Storage, RAM, battery, color, warranty, or condition"></textarea>
+            </div>
+            <div class="form-row">
+              <label for="device-phone">Contact phone <span>*</span></label>
+              <input id="device-phone" name="phone" type="tel" maxlength="16" pattern="\+?[0-9]{7,15}" placeholder="+8801895282867" required>
+            </div>
+            <div class="form-row">
+              <label for="device-image">Device photo</label>
+              <input id="device-image" name="image" type="file" accept="image/*">
+            </div>
+            <button class="button" type="submit">Post listing <i class="bi bi-plus-lg"></i></button>
+            <p class="form-feedback" data-device-feedback role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="device-listings-wrap">
+            <div class="device-listings-heading">
+              <div>
+                <p class="eyebrow">Current listings</p>
+                <h3>Available devices</h3>
+              </div>
+              <div class="device-listings-tools">
+                <span class="device-listing-count" data-device-count>0 listings</span>
+                <button class="device-admin-lock" type="button" data-device-admin-lock>
+                  <i class="bi bi-lock"></i> Admin login
+                </button>
+              </div>
+            </div>
+            <div class="device-listings-grid" data-device-listings>
+              <div class="device-empty-state">
+                <i class="bi bi-phone"></i>
+                <p>No listings yet. Post the first device.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- LIVE DEVICE MARKETPLACE END -->
+
     <!-- PROJECT BRIEF BUILDER START -->
     <section class="section section-paper">
       <div class="container quote-builder">
@@ -224,8 +306,8 @@
             <h3><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-answer-5">Does the
                 contact form send a message online?<i class="bi bi-plus-lg"></i></button></h3>
             <div class="faq-answer" id="faq-answer-5">
-              <p>This static portfolio validates the form in your browser but does not send or store submissions. A
-                backend or form service would be needed for that.</p>
+              <p>Project enquiries are sent through the connected Google Sheets backend. Phone and laptop listings are
+                posted by the password-protected admin and shared with visitors through the same service.</p>
             </div>
           </article>
         </div>

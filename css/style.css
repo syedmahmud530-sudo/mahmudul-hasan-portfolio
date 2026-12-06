@@ -1350,6 +1350,182 @@ textarea:focus-visible {
   font-size: 0.8rem;
 }
 
+.device-marketplace-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.device-post-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #dce5e0;
+  border-radius: 6px;
+  background: #fbfcfb;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.device-post-form input[type="file"] {
+  padding: 8px;
+}
+
+.device-listings-wrap {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.device-marketplace-layout:has(.device-post-form:not([hidden])) .device-listings-wrap {
+  grid-column: 2;
+}
+
+.device-listings-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.device-listings-heading h3 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+}
+
+.device-listing-count {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.device-listings-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.device-admin-lock {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.device-listings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.device-listing-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 10px 40px rgba(16, 42, 42, 0.045);
+}
+
+.device-listing-media {
+  display: grid;
+  height: 190px;
+  place-items: center;
+  background: var(--mint);
+  color: var(--teal);
+}
+
+.device-listing-media i {
+  font-size: 4rem;
+}
+
+.device-listing-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.device-listing-body {
+  padding: 18px;
+}
+
+.device-listing-meta {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.device-listing-meta span {
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--mint);
+  color: var(--teal-dark);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.device-listing-body h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.device-listing-price {
+  margin: 6px 0;
+  color: var(--teal-dark);
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.device-listing-details {
+  min-height: 52px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.device-listing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.device-remove-button {
+  border: 0;
+  background: transparent;
+  color: #b42318;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.device-empty-state {
+  grid-column: 1 / -1;
+  display: grid;
+  min-height: 220px;
+  place-items: center;
+  align-content: center;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.device-empty-state i {
+  color: var(--teal);
+  font-size: 3rem;
+}
+
 .quote-builder {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(300px, 1fr);
@@ -1667,34 +1843,6 @@ a.contact-info-card:hover {
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.floating-whatsapp {
-  position: fixed;
-  z-index: 25;
-  right: max(20px, calc((100vw - 1120px) / 2));
-  bottom: 22px;
-  display: inline-flex;
-  min-height: 52px;
-  align-items: center;
-  gap: 9px;
-  padding: 0 19px;
-  border-radius: 999px;
-  background: #168b68;
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 700;
-  box-shadow: 0 10px 28px rgba(11, 99, 73, 0.28);
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-
-.floating-whatsapp:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(11, 99, 73, 0.35);
-}
-
-.floating-whatsapp i {
-  font-size: 1.25rem;
 }
 
 :root[data-theme="dark"] .site-header {
@@ -2055,13 +2203,6 @@ a.contact-info-card:hover {
   background: rgba(7, 19, 18, 0.52);
 }
 
-.floating-whatsapp {
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: 999px;
-  background: rgba(16, 139, 104, 0.84);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
-}
 /* LIQUID GLASS VISUAL SYSTEM END */
 
 /* RESPONSIVE LAYOUT START */
@@ -2099,6 +2240,14 @@ a.contact-info-card:hover {
 
   .all-services-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .device-marketplace-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .device-listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .process-grid {
@@ -2231,6 +2380,10 @@ a.contact-info-card:hover {
   .service-preview-grid,
   .special-skill-grid,
   .all-services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .device-listings-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2410,13 +2563,6 @@ a.contact-info-card:hover {
 
   .footer-brand {
     grid-column: auto;
-  }
-
-  .floating-whatsapp {
-    right: 14px;
-    bottom: 14px;
-    min-height: 48px;
-    padding-inline: 15px;
   }
 
   .footer-bottom {

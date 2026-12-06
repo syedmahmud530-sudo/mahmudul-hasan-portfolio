@@ -253,6 +253,368 @@ if (quoteBuilder && quoteLink) {
 }
 /* PROJECT BRIEF BUILDER END */
 
+/* LIVE DEVICE MARKETPLACE START */
+const devicePostForm = document.querySelector("[data-device-post-form]");
+const deviceListings = document.querySelector("[data-device-listings]");
+const deviceFeedback = document.querySelector("[data-device-feedback]");
+const deviceCount = document.querySelector("[data-device-count]");
+const deviceAdminLock = document.querySelector("[data-device-admin-lock]");
+const deviceMarketplace = document.querySelector("[data-device-marketplace]");
+const deviceEndpoint = deviceMarketplace ? deviceMarketplace.dataset.endpoint.trim() : "";
+const deviceStorageKey = "mahmudul-device-listings";
+const deviceAdminSessionKey = "mahmudul-device-admin";
+const deviceAdminPasswordHash = "6bbf7579d4e57665bc1812d508e33b2efcfd0c1d4d5f7bbb7b5f33055274e5a6";
+let deviceAdminUnlocked = false;
+
+function getDeviceListings() {
+  try {
+    const savedListings = JSON.parse(window.localStorage.getItem(deviceStorageKey) || "[]");
+    return Array.isArray(savedListings) ? savedListings : [];
+  } catch (error) {
+    console.warn("Saved device listings could not be read:", error);
+    return [];
+  }
+}
+
+function saveDeviceListings(listings) {
+  try {
+    window.localStorage.setItem(deviceStorageKey, JSON.stringify(listings));
+    return true;
+  } catch (error) {
+    console.warn("Device listings could not be saved:", error);
+    return false;
+  }
+}
+
+async function getTextSha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function unlockDeviceAdmin() {
+  if (!devicePostForm) {
+    return;
+  }
+
+  const password = window.prompt("Enter the device listing admin password:");
+  if (password === null) {
+    return;
+  }
+
+  try {
+    const passwordHash = await getTextSha256(password);
+    if (passwordHash !== deviceAdminPasswordHash) {
+      if (deviceFeedback) {
+        deviceFeedback.dataset.state = "error";
+        deviceFeedback.textContent = "Wrong admin password.";
+      }
+      window.alert("Wrong admin password.");
+      return;
+    }
+
+    deviceAdminUnlocked = true;
+    window.sessionStorage.setItem(deviceAdminSessionKey, "unlocked");
+    devicePostForm.hidden = false;
+    if (deviceAdminLock) {
+      deviceAdminLock.innerHTML = '<i class="bi bi-unlock"></i> Logout';
+    }
+    renderDeviceListings();
+    loadSharedDeviceListings();
+  } catch (error) {
+    console.error("Admin login could not be completed:", error);
+  }
+}
+
+function lockDeviceAdmin() {
+  deviceAdminUnlocked = false;
+  window.sessionStorage.removeItem(deviceAdminSessionKey);
+  if (devicePostForm) {
+    devicePostForm.hidden = true;
+  }
+  if (deviceAdminLock) {
+    deviceAdminLock.innerHTML = '<i class="bi bi-lock"></i> Admin login';
+  }
+  renderDeviceListings();
+}
+
+if (deviceAdminLock) {
+  deviceAdminLock.addEventListener("click", () => {
+    if (deviceAdminUnlocked) {
+      lockDeviceAdmin();
+    } else {
+      unlockDeviceAdmin();
+    }
+  });
+}
+
+function formatDevicePrice(price) {
+  return new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT",
+    maximumFractionDigits: 0
+  }).format(Number(price));
+}
+
+async function loadSharedDeviceListings() {
+  if (!deviceEndpoint) {
+    return;
+  }
+
+  try {
+    const response = await fetch(deviceEndpoint);
+    if (!response.ok) {
+      throw new Error("Shared listings could not be loaded.");
+    }
+    const payload = await response.json();
+    if (payload.ok && Array.isArray(payload.listings)) {
+      window.localStorage.setItem(deviceStorageKey, JSON.stringify(payload.listings));
+      renderDeviceListings();
+    }
+  } catch (error) {
+    console.warn("Using locally saved device listings:", error);
+  }
+}
+
+function createDeviceCard(listing) {
+  const card = document.createElement("article");
+  card.className = "device-listing-card";
+
+  const media = document.createElement("div");
+  media.className = "device-listing-media";
+
+  if (listing.image) {
+    const image = document.createElement("img");
+    image.src = listing.image;
+    image.alt = listing.title;
+    media.append(image);
+  } else {
+    const icon = document.createElement("i");
+    icon.className = listing.type === "Laptop" ? "bi bi-laptop" : "bi bi-phone";
+    icon.setAttribute("aria-hidden", "true");
+    media.append(icon);
+  }
+
+  const body = document.createElement("div");
+  body.className = "device-listing-body";
+  const meta = document.createElement("div");
+  meta.className = "device-listing-meta";
+  const type = document.createElement("span");
+  type.textContent = listing.type;
+  const condition = document.createElement("span");
+  condition.textContent = listing.condition;
+  meta.append(type, condition);
+
+  const title = document.createElement("h3");
+  title.textContent = listing.title;
+  const price = document.createElement("p");
+  price.className = "device-listing-price";
+  price.textContent = formatDevicePrice(listing.price);
+  const details = document.createElement("p");
+  details.className = "device-listing-details";
+  details.textContent = listing.details || "Contact me for more details.";
+
+  const actions = document.createElement("div");
+  actions.className = "device-listing-actions";
+  const message = [
+    `Hello Mahmudul, I am interested in ${listing.title}.`,
+    `Price: ${formatDevicePrice(listing.price)}.`,
+    `Condition: ${listing.condition}.`,
+    listing.details || ""
+  ].join("\n");
+  const whatsapp = document.createElement("a");
+  whatsapp.className = "text-link";
+  whatsapp.href = `https://wa.me/${listing.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+  whatsapp.target = "_blank";
+  whatsapp.rel = "noopener";
+  whatsapp.append(document.createTextNode("WhatsApp "));
+  const whatsappIcon = document.createElement("i");
+  whatsappIcon.className = "bi bi-whatsapp";
+  whatsapp.append(whatsappIcon);
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.className = "device-remove-button";
+  removeButton.dataset.removeListing = listing.id;
+  removeButton.setAttribute("aria-label", `Remove ${listing.title}`);
+  removeButton.textContent = "Remove";
+
+  actions.append(whatsapp);
+  if (deviceAdminUnlocked) {
+    actions.append(removeButton);
+  }
+  body.append(meta, title, price, details, actions);
+  card.append(media, body);
+  return card;
+}
+
+function renderDeviceListings() {
+  if (!deviceListings) {
+    return;
+  }
+
+  const listings = getDeviceListings();
+  deviceListings.replaceChildren();
+  if (deviceCount) {
+    deviceCount.textContent = `${listings.length} ${listings.length === 1 ? "listing" : "listings"}`;
+  }
+
+  if (!listings.length) {
+    const empty = document.createElement("div");
+    empty.className = "device-empty-state";
+    const icon = document.createElement("i");
+    icon.className = "bi bi-phone";
+    const text = document.createElement("p");
+    text.textContent = "No listings yet. Post the first device.";
+    empty.append(icon, text);
+    deviceListings.append(empty);
+    return;
+  }
+
+  listings.forEach((listing) => deviceListings.append(createDeviceCard(listing)));
+}
+
+if (deviceListings) {
+  deviceListings.addEventListener("click", (event) => {
+    const removeButton = event.target.closest("[data-remove-listing]");
+    if (!removeButton) {
+      return;
+    }
+
+    const currentListings = getDeviceListings();
+    const removedListing = currentListings.find((listing) => listing.id === removeButton.dataset.removeListing);
+    const nextListings = currentListings.filter((listing) => listing.id !== removeButton.dataset.removeListing);
+    if (saveDeviceListings(nextListings)) {
+      renderDeviceListings();
+      if (removedListing && deviceEndpoint) {
+        const payload = new URLSearchParams({
+          action: "deleteDeviceListing",
+          title: removedListing.title,
+          phone: removedListing.phone
+        });
+        fetch(deviceEndpoint, {
+          method: "POST",
+          mode: "no-cors",
+          body: payload
+        }).catch((error) => {
+          console.error("Shared device listing could not be removed:", error);
+        });
+      }
+      if (deviceFeedback) {
+        deviceFeedback.dataset.state = "success";
+        deviceFeedback.textContent = "Listing removed.";
+      }
+    }
+  });
+}
+
+if (devicePostForm) {
+  devicePostForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!devicePostForm.reportValidity()) {
+      return;
+    }
+
+    const formData = new FormData(devicePostForm);
+    const imageInput = devicePostForm.querySelector("#device-image");
+    const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+
+    if (imageFile && imageFile.size > 2 * 1024 * 1024) {
+      if (deviceFeedback) {
+        deviceFeedback.dataset.state = "error";
+        deviceFeedback.textContent = "Please choose an image smaller than 2 MB.";
+      }
+      return;
+    }
+
+    const finishPost = (image) => {
+      const listings = getDeviceListings();
+      const listing = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        title: String(formData.get("title")).trim(),
+        type: String(formData.get("type")),
+        price: String(formData.get("price")),
+        condition: String(formData.get("condition")),
+        details: String(formData.get("details")).trim(),
+        phone: String(formData.get("phone")).trim(),
+        image
+      };
+
+      listings.unshift(listing);
+      if (!saveDeviceListings(listings)) {
+        if (deviceFeedback) {
+          deviceFeedback.dataset.state = "error";
+          deviceFeedback.textContent = "The listing is too large or browser storage is unavailable.";
+        }
+        return;
+      }
+
+      devicePostForm.reset();
+      renderDeviceListings();
+
+      if (deviceEndpoint) {
+        const payload = new URLSearchParams({
+          action: "deviceListing",
+          title: listing.title,
+          type: listing.type,
+          price: listing.price,
+          condition: listing.condition,
+          details: listing.details,
+          phone: listing.phone,
+          image: listing.image
+        });
+        fetch(deviceEndpoint, {
+          method: "POST",
+          mode: "no-cors",
+          body: payload
+        }).catch((error) => {
+          console.error("Shared device listing could not be submitted:", error);
+        });
+      }
+
+      if (deviceFeedback) {
+        deviceFeedback.dataset.state = "success";
+        deviceFeedback.textContent = deviceEndpoint
+          ? "Your listing was submitted for shared viewing."
+          : "Your listing is live in this browser.";
+      }
+    };
+
+    if (imageFile) {
+      const reader = new FileReader();
+      reader.onload = () => finishPost(String(reader.result));
+      reader.onerror = () => {
+        if (deviceFeedback) {
+          deviceFeedback.dataset.state = "error";
+          deviceFeedback.textContent = "The selected image could not be read.";
+        }
+      };
+      reader.readAsDataURL(imageFile);
+    } else {
+      finishPost("");
+    }
+  });
+}
+
+try {
+  deviceAdminUnlocked = window.sessionStorage.getItem(deviceAdminSessionKey) === "unlocked";
+} catch (error) {
+  deviceAdminUnlocked = false;
+}
+
+if (deviceAdminUnlocked && devicePostForm) {
+  devicePostForm.hidden = false;
+  if (deviceAdminLock) {
+    deviceAdminLock.innerHTML = '<i class="bi bi-unlock"></i> Logout';
+  }
+} else if (new URL(window.location.href).searchParams.get("admin") === "1" && devicePostForm) {
+  unlockDeviceAdmin();
+}
+
+renderDeviceListings();
+loadSharedDeviceListings();
+/* LIVE DEVICE MARKETPLACE END */
+
 /* CONTACT FORM SUBMISSION START */
 const contactForm = document.querySelector("[data-contact-form]");
 const formFeedback = document.querySelector("[data-form-feedback]");
