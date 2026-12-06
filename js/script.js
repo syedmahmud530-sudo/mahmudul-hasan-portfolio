@@ -55,7 +55,7 @@ if (menuToggle && primaryNavigation) {
 }
 /* SHARED NAVIGATION END */
 
-/* SCROLL REVEAL AND QUICK CONTACT START */
+/* SCROLL REVEAL START */
 const revealElements = document.querySelectorAll(
   ".purpose-card, .service-preview, .all-service-card, .experience-card, .special-skill-card, .certificate-card, .contact-info-card"
 );
@@ -76,17 +76,7 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   });
 }
 
-if (!document.querySelector(".floating-whatsapp")) {
-  const whatsappLink = document.createElement("a");
-  whatsappLink.className = "floating-whatsapp";
-  whatsappLink.href = "https://wa.me/8801895282867?text=Hello%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.";
-  whatsappLink.target = "_blank";
-  whatsappLink.rel = "noopener";
-  whatsappLink.setAttribute("aria-label", "Chat about a project on WhatsApp");
-  whatsappLink.innerHTML = '<i class="bi bi-whatsapp" aria-hidden="true"></i><span>Let’s talk</span>';
-  document.body.append(whatsappLink);
-}
-/* SCROLL REVEAL AND QUICK CONTACT END */
+/* SCROLL REVEAL END */
 
 /* FOOTER DATE AND TIME START */
 const currentYear = document.querySelector("[data-current-year]");
@@ -327,13 +317,13 @@ if (contactForm) {
 
     if (formFeedback) {
       formFeedback.dataset.state = "sending";
-      formFeedback.textContent = "Sending your enquiry…";
+      formFeedback.textContent = "Sending your enquiryâ€¦";
     }
 
     if (submitButton) {
       submitButton.disabled = true;
       if (submitLabel) {
-        submitLabel.textContent = "Sending…";
+        submitLabel.textContent = "Sendingâ€¦";
       }
     }
 
