@@ -141,7 +141,7 @@
         <div class="section-heading">
           <p class="eyebrow">Buy or sell a device</p>
           <h2 class="section-title">Phone &amp; laptop <span>live listings.</span></h2>
-          <p class="section-lead">Post an available device here and share it directly on WhatsApp. Listings are saved in this browser on your device.</p>
+          <p class="section-lead">Post an available device here and share it directly on WhatsApp. Listings are stored in the shared Google Sheet and are visible to visitors on every device.</p>
         </div>
 
         <div class="device-marketplace-layout">
@@ -183,8 +183,8 @@
               <input id="device-phone" name="phone" type="tel" maxlength="16" pattern="\+?[0-9]{7,15}" placeholder="+8801895282867" required>
             </div>
             <div class="form-row">
-              <label for="device-image">Device photo</label>
-              <input id="device-image" name="image" type="file" accept="image/*">
+              <label for="device-image">Device photos (up to 5)</label>
+              <input id="device-image" name="image" type="file" accept="image/*" multiple>
             </div>
             <button class="button" type="submit">Post listing <i class="bi bi-plus-lg"></i></button>
             <p class="form-feedback" data-device-feedback role="status" aria-live="polite"></p>
@@ -203,6 +203,11 @@
                 </button>
               </div>
             </div>
+            <label class="device-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="visually-hidden">Search device listings</span>
+              <input type="search" data-device-search placeholder="Search by phone, laptop, title, condition..." autocomplete="off">
+            </label>
             <div class="device-listings-grid" data-device-listings>
               <div class="device-empty-state">
                 <i class="bi bi-phone"></i>
@@ -330,8 +335,7 @@
       <div class="footer-links">
         <h2>Say hello</h2><a href="mailto:syedmahmud530@gmail.com">syedmahmud530@gmail.com</a><a
           href="tel:+8801895282867">+880 1895-282867</a><a
-          href="https://www.instagram.com/syed_mahmud45?evlk=c2tueGtmcmFrMXFy" target="_blank" rel="noopener">Instagram: @syed_mahmud45</a><a
-          href="https://www.tiktok.com/@syedmahmud45" target="_blank" rel="noopener">TikTok: @syedmahmud45</a>
+          href="https://wa.me/8801895282867" target="_blank" rel="noopener">WhatsApp: +880 1895-282867</a>
         <p>Feni Sadar, Feni, Bangladesh</p>
       </div>
     </div>

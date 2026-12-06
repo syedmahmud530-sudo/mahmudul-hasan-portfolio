@@ -259,6 +259,7 @@ const deviceListings = document.querySelector("[data-device-listings]");
 const deviceFeedback = document.querySelector("[data-device-feedback]");
 const deviceCount = document.querySelector("[data-device-count]");
 const deviceAdminLock = document.querySelector("[data-device-admin-lock]");
+const deviceSearch = document.querySelector("[data-device-search]");
 const deviceMarketplace = document.querySelector("[data-device-marketplace]");
 const deviceEndpoint = deviceMarketplace ? deviceMarketplace.dataset.endpoint.trim() : "";
 const deviceStorageKey = "mahmudul-device-listings";
@@ -267,6 +268,16 @@ const deviceAdminPasswordHash = "6bbf7579d4e57665bc1812d508e33b2efcfd0c1d4d5f7bb
 let deviceAdminUnlocked = false;
 
 function getDeviceListings() {
+  if (deviceEndpoint) {
+    try {
+      const savedListings = JSON.parse(window.localStorage.getItem(deviceStorageKey) || "[]");
+      return Array.isArray(savedListings) ? savedListings : [];
+    } catch (error) {
+      console.warn("Saved device listings could not be read:", error);
+      return [];
+    }
+  }
+
   try {
     const savedListings = JSON.parse(window.localStorage.getItem(deviceStorageKey) || "[]");
     return Array.isArray(savedListings) ? savedListings : [];
@@ -356,23 +367,210 @@ function formatDevicePrice(price) {
   }).format(Number(price));
 }
 
+function getListingImages(listing) {
+  if (Array.isArray(listing.images)) {
+    return listing.images.filter((image) => typeof image === "string" && image);
+  }
+  if (typeof listing.image === "string" && listing.image) {
+    try {
+      const parsed = JSON.parse(listing.image);
+      if (Array.isArray(parsed)) {
+        return parsed.filter((image) => typeof image === "string" && image);
+      }
+    } catch (error) {
+      return [listing.image];
+    }
+  }
+  return [];
+}
+
+async function loadListingDetailPage() {
+  const detail = document.querySelector("[data-listing-detail]");
+  if (!detail) {
+    return;
+  }
+
+  const params = new URL(window.location.href).searchParams;
+  const listingId = params.get("id");
+  const titleFromUrl = params.get("title");
+  const listingEndpointUrl = "https://script.google.com/macros/s/AKfycbw1CzelWblnfOSnxt9eJaLklVD4NNEQmYFNn6xahHVt_lsBY3-Y85sOZH27ybYZd4BEeQ/exec";
+  let listing = null;
+
+  try {
+    const savedListings = JSON.parse(window.localStorage.getItem(deviceStorageKey) || "[]");
+    if (Array.isArray(savedListings)) {
+      listing = savedListings.find((item) => String(item.id) === String(listingId)) || null;
+    }
+  } catch (error) {
+    console.warn("Saved listing could not be read:", error);
+  }
+
+  if (!listing) {
+    try {
+      const response = await fetch(`${listingEndpointUrl}?t=${Date.now()}`, { cache: "no-store" });
+      const payload = await response.json();
+      if (payload.ok && Array.isArray(payload.listings)) {
+        listing = payload.listings.find((item) => String(item.id) === String(listingId)) || null;
+      }
+    } catch (error) {
+      console.warn("Shared listing could not be loaded:", error);
+    }
+  }
+
+  if (!listing) {
+    document.querySelector("[data-listing-title]").textContent = titleFromUrl || "Listing unavailable";
+    document.querySelector("[data-listing-details]").textContent =
+      "This listing may have been removed or is temporarily unavailable.";
+    return;
+  }
+
+  const title = listing.title;
+  const description = `${title} - ${listing.condition} ${listing.type} for ${formatDevicePrice(listing.price)}. ${listing.details || "Contact Mahmudul Hasan for availability."}`;
+  document.title = `${title} | Phone & Laptop Listing | Mahmudul Hasan`;
+  document.querySelector("[data-listing-breadcrumb]").textContent = title;
+  document.querySelector("[data-listing-title]").textContent = title;
+  document.querySelector("[data-listing-meta]").textContent =
+    `${listing.type} | ${listing.condition}`;
+  document.querySelector("[data-listing-price]").textContent =
+    formatDevicePrice(listing.price);
+  document.querySelector("[data-listing-details]").textContent =
+    listing.details || "Contact me for more details.";
+
+  const whatsappMessage = [
+    `Hello Mahmudul, I am interested in ${title}.`,
+    `Price: ${formatDevicePrice(listing.price)}.`,
+    `Condition: ${listing.condition}.`,
+    listing.details || ""
+  ].join("\n");
+  const whatsapp = document.querySelector("[data-listing-whatsapp]");
+  whatsapp.href =
+    `https://wa.me/${listing.phone.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappMessage)}`;
+
+  const media = document.querySelector("[data-listing-media]");
+  media.replaceChildren();
+  const listingImages = getListingImages(listing);
+  if (listingImages.length) {
+    const gallery = document.createElement("div");
+    gallery.className = "listing-gallery";
+    const mainImage = document.createElement("img");
+    mainImage.className = "listing-gallery-main";
+    mainImage.src = listingImages[0];
+    mainImage.alt = title;
+    gallery.append(mainImage);
+
+    if (listingImages.length > 1) {
+      const thumbnails = document.createElement("div");
+      thumbnails.className = "listing-gallery-thumbnails";
+      listingImages.forEach((imageUrl, index) => {
+        const thumbnail = document.createElement("button");
+        thumbnail.type = "button";
+        thumbnail.className = "listing-gallery-thumbnail";
+        thumbnail.setAttribute("aria-label", `Show photo ${index + 1}`);
+        const thumbImage = document.createElement("img");
+        thumbImage.src = imageUrl;
+        thumbImage.alt = `${title} photo ${index + 1}`;
+        thumbnail.append(thumbImage);
+        thumbnail.addEventListener("click", () => {
+          mainImage.src = imageUrl;
+        });
+        thumbnails.append(thumbnail);
+      });
+      gallery.append(thumbnails);
+    }
+    media.append(gallery);
+  } else {
+    const icon = document.createElement("i");
+    icon.className = listing.type === "Laptop" ? "bi bi-laptop" : "bi bi-phone";
+    icon.setAttribute("aria-hidden", "true");
+    media.append(icon);
+  }
+
+  const metaDescription = document.querySelector('meta[name="description"]');
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  const ogDescription = document.querySelector('meta[property="og:description"]');
+  const ogImage = document.querySelector('meta[property="og:image"]');
+  if (metaDescription) metaDescription.content = description;
+  if (ogTitle) ogTitle.content = `${title} | Mahmudul Hasan`;
+  if (ogDescription) ogDescription.content = description;
+  const canonicalUrl = new URL(`listing.html?id=${encodeURIComponent(listing.id)}`, window.location.href).href;
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.append(canonical);
+  }
+  canonical.href = canonicalUrl;
+
+  let ogUrl = document.querySelector('meta[property="og:url"]');
+  if (!ogUrl) {
+    ogUrl = document.createElement("meta");
+    ogUrl.setAttribute("property", "og:url");
+    document.head.append(ogUrl);
+  }
+  ogUrl.content = canonicalUrl;
+  if (!ogImage && listing.image) {
+    const imageMeta = document.createElement("meta");
+    imageMeta.setAttribute("property", "og:image");
+    imageMeta.content = listing.image;
+    document.head.append(imageMeta);
+  }
+
+  const existingSchema = document.querySelector("[data-listing-schema]");
+  if (existingSchema) {
+    existingSchema.remove();
+  }
+  const schema = document.createElement("script");
+  schema.type = "application/ld+json";
+  schema.dataset.listingSchema = "";
+  schema.textContent = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: title,
+    description,
+    image: listing.image || undefined,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "BDT",
+      price: listing.price,
+      availability: "https://schema.org/InStock",
+      seller: {
+        "@type": "Person",
+        name: "Mahmudul Hasan",
+        telephone: "+8801895282867"
+      }
+    }
+  });
+  document.head.append(schema);
+}
+
+loadListingDetailPage();
+
 async function loadSharedDeviceListings() {
   if (!deviceEndpoint) {
     return;
   }
 
   try {
-    const response = await fetch(deviceEndpoint);
+    const response = await fetch(`${deviceEndpoint}?t=${Date.now()}`, {
+      cache: "no-store"
+    });
     if (!response.ok) {
-      throw new Error("Shared listings could not be loaded.");
+      throw new Error(`Shared listings could not be loaded (HTTP ${response.status}).`);
     }
     const payload = await response.json();
     if (payload.ok && Array.isArray(payload.listings)) {
       window.localStorage.setItem(deviceStorageKey, JSON.stringify(payload.listings));
       renderDeviceListings();
+      return true;
     }
+    throw new Error("The shared listing service returned an invalid response.");
   } catch (error) {
     console.warn("Using locally saved device listings:", error);
+    if (deviceFeedback) {
+      deviceFeedback.dataset.state = "error";
+      deviceFeedback.textContent = "Shared listings are unavailable. Check that the Google Apps Script web app is deployed for everyone.";
+    }
+    return false;
   }
 }
 
@@ -395,6 +593,14 @@ function createDeviceCard(listing) {
     media.append(icon);
   }
 
+  const listingUrl = `listing.html?id=${encodeURIComponent(listing.id)}`;
+  const mediaLink = document.createElement("a");
+  mediaLink.href = listingUrl;
+  mediaLink.className = "device-listing-media-link";
+  mediaLink.setAttribute("aria-label", `View ${listing.title}`);
+  mediaLink.append(...media.childNodes);
+  media.replaceChildren(mediaLink);
+
   const body = document.createElement("div");
   body.className = "device-listing-body";
   const meta = document.createElement("div");
@@ -406,7 +612,10 @@ function createDeviceCard(listing) {
   meta.append(type, condition);
 
   const title = document.createElement("h3");
-  title.textContent = listing.title;
+  const titleLink = document.createElement("a");
+  titleLink.href = listingUrl;
+  titleLink.textContent = listing.title;
+  title.replaceChildren(titleLink);
   const price = document.createElement("p");
   price.className = "device-listing-price";
   price.textContent = formatDevicePrice(listing.price);
@@ -454,9 +663,22 @@ function renderDeviceListings() {
   }
 
   const listings = getDeviceListings();
+  const searchQuery = deviceSearch ? deviceSearch.value.trim().toLocaleLowerCase() : "";
+  const visibleListings = searchQuery
+    ? listings.filter((listing) => [
+        listing.title,
+        listing.type,
+        listing.price,
+        listing.condition,
+        listing.details
+      ].some((value) => String(value || "").toLocaleLowerCase().includes(searchQuery)))
+    : listings;
+
   deviceListings.replaceChildren();
   if (deviceCount) {
-    deviceCount.textContent = `${listings.length} ${listings.length === 1 ? "listing" : "listings"}`;
+    deviceCount.textContent = searchQuery
+      ? `${visibleListings.length} of ${listings.length} listings`
+      : `${listings.length} ${listings.length === 1 ? "listing" : "listings"}`;
   }
 
   if (!listings.length) {
@@ -471,7 +693,23 @@ function renderDeviceListings() {
     return;
   }
 
-  listings.forEach((listing) => deviceListings.append(createDeviceCard(listing)));
+  if (!visibleListings.length) {
+    const empty = document.createElement("div");
+    empty.className = "device-empty-state";
+    const icon = document.createElement("i");
+    icon.className = "bi bi-search";
+    const text = document.createElement("p");
+    text.textContent = "No listings match your search.";
+    empty.append(icon, text);
+    deviceListings.append(empty);
+    return;
+  }
+
+  visibleListings.forEach((listing) => deviceListings.append(createDeviceCard(listing)));
+}
+
+if (deviceSearch) {
+  deviceSearch.addEventListener("input", renderDeviceListings);
 }
 
 if (deviceListings) {
@@ -508,6 +746,29 @@ if (deviceListings) {
   });
 }
 
+function readAndCompressImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const source = new Image();
+      source.onload = () => {
+        const maxDimension = 600;
+        const scale = Math.min(1, maxDimension / Math.max(source.width, source.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(source.width * scale);
+        canvas.height = Math.round(source.height * scale);
+        const context = canvas.getContext("2d");
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.55));
+      };
+      source.onerror = () => reject(new Error("An image could not be read."));
+      source.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error("An image could not be read."));
+    reader.readAsDataURL(file);
+  });
+}
+
 if (devicePostForm) {
   devicePostForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -517,17 +778,18 @@ if (devicePostForm) {
 
     const formData = new FormData(devicePostForm);
     const imageInput = devicePostForm.querySelector("#device-image");
-    const imageFile = imageInput && imageInput.files ? imageInput.files[0] : null;
+    const imageFiles = imageInput && imageInput.files ? Array.from(imageInput.files).slice(0, 5) : [];
 
-    if (imageFile && imageFile.size > 2 * 1024 * 1024) {
+    if (imageFiles.some((file) => file.size > 5 * 1024 * 1024)) {
       if (deviceFeedback) {
         deviceFeedback.dataset.state = "error";
-        deviceFeedback.textContent = "Please choose an image smaller than 2 MB.";
+        deviceFeedback.textContent = "Please choose images smaller than 5 MB each.";
       }
       return;
     }
 
-    const finishPost = (image) => {
+    const finishPost = (images) => {
+      const image = JSON.stringify(images);
       const listings = getDeviceListings();
       const listing = {
         id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -537,7 +799,8 @@ if (devicePostForm) {
         condition: String(formData.get("condition")),
         details: String(formData.get("details")).trim(),
         phone: String(formData.get("phone")).trim(),
-        image
+        image,
+        images
       };
 
       listings.unshift(listing);
@@ -561,12 +824,20 @@ if (devicePostForm) {
           condition: listing.condition,
           details: listing.details,
           phone: listing.phone,
-          image: listing.image
+          image: listing.image,
+          images: JSON.stringify(listing.images)
         });
         fetch(deviceEndpoint, {
           method: "POST",
           mode: "no-cors",
           body: payload
+        }).then(async () => {
+          for (let attempt = 0; attempt < 4; attempt++) {
+            await new Promise((resolve) => window.setTimeout(resolve, 1000 * (attempt + 1)));
+            if (await loadSharedDeviceListings()) {
+              break;
+            }
+          }
         }).catch((error) => {
           console.error("Shared device listing could not be submitted:", error);
         });
@@ -580,18 +851,15 @@ if (devicePostForm) {
       }
     };
 
-    if (imageFile) {
-      const reader = new FileReader();
-      reader.onload = () => finishPost(String(reader.result));
-      reader.onerror = () => {
+    if (imageFiles.length) {
+      Promise.all(imageFiles.map(readAndCompressImage)).then(finishPost).catch((error) => {
         if (deviceFeedback) {
           deviceFeedback.dataset.state = "error";
-          deviceFeedback.textContent = "The selected image could not be read.";
+          deviceFeedback.textContent = error.message || "The selected images could not be read.";
         }
-      };
-      reader.readAsDataURL(imageFile);
+      });
     } else {
-      finishPost("");
+      finishPost([]);
     }
   });
 }

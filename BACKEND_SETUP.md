@@ -17,6 +17,15 @@ The same deployed Apps Script now also supports device listings. Update `google-
 
 To publish a code change, update `Code.gs` and save it. For email alerts, run `authorizeEmailNotifications` once in the Apps Script editor and approve the requested mail permission. Then use **Deploy → Manage deployments → Edit → New version → Deploy**.
 
+### Required public web-app setting
+
+For listings and the contact form to work for visitors, open **Deploy → Manage deployments → Edit**, then set:
+
+- **Execute as:** Me
+- **Who has access:** Anyone
+
+Select **New version** and deploy it. The web-app URL must also be publicly reachable without a Google sign-in page. A `403` response or sign-in page means the deployment is still private or points to an old deployment.
+
 The web app URL is public, so anyone who obtains it could submit entries, trigger email alerts, and use up the account's free Apps Script or email quota. Keep the spreadsheet private and review it for unwanted submissions. Publish the website using any static host that serves the HTML, CSS, and JavaScript files.
 
 ## Browser response limitation
