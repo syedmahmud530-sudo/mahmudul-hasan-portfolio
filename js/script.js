@@ -2,6 +2,41 @@
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNavigation = document.querySelector("#primary-navigation");
 
+if (primaryNavigation) {
+  const themeToggle = document.createElement("button");
+  themeToggle.className = "theme-toggle";
+  themeToggle.type = "button";
+  themeToggle.setAttribute("aria-label", "Switch to dark theme");
+  themeToggle.innerHTML = '<i class="bi bi-moon-stars" aria-hidden="true"></i><span>Dark mode</span>';
+
+  const navCta = primaryNavigation.querySelector(".nav-cta");
+  if (navCta) {
+    primaryNavigation.insertBefore(themeToggle, navCta);
+  } else {
+    primaryNavigation.append(themeToggle);
+  }
+
+  const updateThemeToggle = () => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    themeToggle.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+    themeToggle.innerHTML = isDark
+      ? '<i class="bi bi-sun" aria-hidden="true"></i><span>Light mode</span>'
+      : '<i class="bi bi-moon-stars" aria-hidden="true"></i><span>Dark mode</span>';
+  };
+
+  updateThemeToggle();
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      window.localStorage.setItem("site-theme", nextTheme);
+    } catch (error) {
+      console.warn("Theme preference could not be saved to local storage:", error);
+    }
+    updateThemeToggle();
+  });
+}
+
 if (menuToggle && primaryNavigation) {
   menuToggle.addEventListener("click", () => {
     const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
@@ -19,6 +54,39 @@ if (menuToggle && primaryNavigation) {
   });
 }
 /* SHARED NAVIGATION END */
+
+/* SCROLL REVEAL AND QUICK CONTACT START */
+const revealElements = document.querySelectorAll(
+  ".purpose-card, .service-preview, .all-service-card, .experience-card, .special-skill-card, .certificate-card, .contact-info-card"
+);
+
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealElements.forEach((element) => {
+    element.classList.add("reveal-on-scroll");
+    revealObserver.observe(element);
+  });
+}
+
+if (!document.querySelector(".floating-whatsapp")) {
+  const whatsappLink = document.createElement("a");
+  whatsappLink.className = "floating-whatsapp";
+  whatsappLink.href = "https://wa.me/8801895282867?text=Hello%2C%20I%27d%20like%20to%20discuss%20a%20website%20project.";
+  whatsappLink.target = "_blank";
+  whatsappLink.rel = "noopener";
+  whatsappLink.setAttribute("aria-label", "Chat about a project on WhatsApp");
+  whatsappLink.innerHTML = '<i class="bi bi-whatsapp" aria-hidden="true"></i><span>Let’s talk</span>';
+  document.body.append(whatsappLink);
+}
+/* SCROLL REVEAL AND QUICK CONTACT END */
 
 /* FOOTER DATE AND TIME START */
 const currentYear = document.querySelector("[data-current-year]");
@@ -151,12 +219,104 @@ document.querySelectorAll(".faq-question").forEach((button) => {
 });
 /* FAQ ACCORDION END */
 
+/* EXPERIENCE FILTER START */
+const experienceFilterButtons = document.querySelectorAll("[data-experience-filter]");
+const experienceCards = document.querySelectorAll("[data-experience-category]");
+
+experienceFilterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    const selectedCategory = button.dataset.experienceFilter;
+    experienceFilterButtons.forEach((filterButton) => {
+      const isSelected = filterButton === button;
+      filterButton.classList.toggle("is-active", isSelected);
+      filterButton.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    experienceCards.forEach((card) => {
+      card.hidden = selectedCategory !== "all" && card.dataset.experienceCategory !== selectedCategory;
+    });
+  });
+});
+/* EXPERIENCE FILTER END */
+
+/* PROJECT BRIEF BUILDER START */
+const quoteBuilder = document.querySelector("[data-quote-builder]");
+const quoteLink = document.querySelector("[data-quote-link]");
+
+if (quoteBuilder && quoteLink) {
+  const updateQuoteLink = () => {
+    const formData = new FormData(quoteBuilder);
+    const selectedServices = formData.getAll("service");
+    const timeline = formData.get("timeline");
+    const brief = [
+      "Hello Mahmudul, I would like to discuss a website project.",
+      `Services: ${selectedServices.length ? selectedServices.join(", ") : "Please help me choose"}.`,
+      `Preferred timeline: ${timeline}.`,
+      "Could you share a custom quote?"
+    ].join("\n");
+
+    quoteLink.href = `https://wa.me/8801895282867?text=${encodeURIComponent(brief)}`;
+  };
+
+  quoteBuilder.addEventListener("change", updateQuoteLink);
+  updateQuoteLink();
+}
+/* PROJECT BRIEF BUILDER END */
+
 /* CONTACT FORM SUBMISSION START */
 const contactForm = document.querySelector("[data-contact-form]");
 const formFeedback = document.querySelector("[data-form-feedback]");
+const formPopup = document.querySelector("[data-form-popup]");
+const formPopupTitle = document.querySelector("[data-form-popup-title]");
+const formPopupMessage = document.querySelector("[data-form-popup-message]");
+const formPopupIcon = document.querySelector("[data-form-popup-icon]");
+
+function showFormPopup(title, message, state) {
+  if (!formPopup || !formPopupTitle || !formPopupMessage || !formPopupIcon) {
+    return;
+  }
+
+  formPopupTitle.textContent = title;
+  formPopupMessage.textContent = message;
+  formPopupIcon.dataset.state = state;
+  formPopupIcon.innerHTML = state === "error"
+    ? '<i class="bi bi-exclamation-lg"></i>'
+    : '<i class="bi bi-check2"></i>';
+
+  if (typeof formPopup.showModal === "function") {
+    formPopup.showModal();
+  } else {
+    formPopup.setAttribute("open", "");
+  }
+}
+
+function closeFormPopup() {
+  if (!formPopup) {
+    return;
+  }
+
+  if (typeof formPopup.close === "function") {
+    formPopup.close();
+  } else {
+    formPopup.removeAttribute("open");
+  }
+}
+
+if (formPopup) {
+  formPopup.querySelectorAll("[data-form-popup-close]").forEach((closeButton) => {
+    closeButton.addEventListener("click", closeFormPopup);
+  });
+
+  formPopup.addEventListener("click", (event) => {
+    if (event.target === formPopup) {
+      closeFormPopup();
+    }
+  });
+}
 
 if (contactForm) {
   const submitButton = contactForm.querySelector('button[type="submit"]');
+  const submitLabel = contactForm.querySelector("[data-submit-label]");
 
   contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -172,7 +332,9 @@ if (contactForm) {
 
     if (submitButton) {
       submitButton.disabled = true;
-      submitButton.textContent = "Sending…";
+      if (submitLabel) {
+        submitLabel.textContent = "Sending…";
+      }
     }
 
     try {
@@ -197,20 +359,30 @@ if (contactForm) {
         formFeedback.textContent = "Your enquiry was sent to Google Sheets. The browser cannot confirm it was saved, so please contact me directly if you do not hear back.";
       }
 
+      showFormPopup(
+        "Enquiry sent",
+        "Thank you! Your enquiry was submitted successfully.",
+        "success"
+      );
       contactForm.reset();
     } catch (error) {
+      const errorMessage = error instanceof Error
+        ? error.message
+        : "Unable to send your enquiry. Please try again.";
+
       if (formFeedback) {
         formFeedback.dataset.state = "error";
-        formFeedback.textContent = error instanceof Error
-          ? error.message
-          : "Unable to send your enquiry. Please try again.";
+        formFeedback.textContent = errorMessage;
       }
 
+      showFormPopup("Unable to send", errorMessage, "error");
       console.error("Contact form submission failed:", error);
     } finally {
       if (submitButton) {
         submitButton.disabled = false;
-        submitButton.textContent = "Send enquiry";
+        if (submitLabel) {
+          submitLabel.textContent = "Send enquiry";
+        }
       }
     }
   });
