@@ -1686,14 +1686,40 @@ textarea:focus-visible {
   font-size: 0.78rem;
 }
 
+.device-edit-button,
 .device-remove-button {
   border: 0;
   background: transparent;
-  color: #b42318;
   cursor: pointer;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.device-edit-button {
+  color: var(--teal);
+}
+
+.device-remove-button {
+  color: #b42318;
+}
+
+.device-edit-cancel {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.device-image-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
 }
 
 .device-empty-state {
@@ -2021,6 +2047,10 @@ a.contact-info-card:hover {
   font-size: 1.7rem;
   letter-spacing: -0.05em;
   line-height: 1.25;
+}
+
+.form-card h2 span[data-device-form-action] {
+  color: var(--ink);
 }
 
 .form-intro {

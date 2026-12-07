@@ -265,6 +265,9 @@ const deviceFilterGroup = document.querySelector("[data-device-filter-group]");
 const deviceTypeSelect = document.querySelector("#device-type");
 const customCategoryRow = document.querySelector("[data-product-category-custom-row]");
 const customCategoryInput = document.querySelector("[data-product-category-custom]");
+const deviceFormAction = document.querySelector("[data-device-form-action]");
+const deviceSubmitLabel = document.querySelector("[data-device-submit-label]");
+const deviceEditCancel = document.querySelector("[data-device-edit-cancel]");
 const deviceMarketplace = document.querySelector("[data-device-marketplace]");
 const deviceEndpoint = deviceMarketplace ? deviceMarketplace.dataset.endpoint.trim() : "";
 const deviceStorageKey = "mahmudul-device-listings";
@@ -272,6 +275,8 @@ const deviceAdminSessionKey = "mahmudul-device-admin";
 const deviceAdminPasswordHash = "6bbf7579d4e57665bc1812d508e33b2efcfd0c1d4d5f7bbb7b5f33055274e5a6";
 let deviceAdminUnlocked = false;
 let activeDeviceFilter = "all";
+let deviceEditingListingId = null;
+let deviceEditingImages = [];
 
 function getDeviceListings() {
   if (deviceEndpoint) {
@@ -301,6 +306,99 @@ function saveDeviceListings(listings) {
     console.warn("Device listings could not be saved:", error);
     return false;
   }
+}
+
+function updateCustomCategoryVisibility() {
+  if (!deviceTypeSelect || !customCategoryRow || !customCategoryInput) {
+    return;
+  }
+
+  const needsCustomCategory = deviceTypeSelect.value === "Other";
+  customCategoryRow.hidden = !needsCustomCategory;
+  customCategoryInput.required = needsCustomCategory;
+  if (!needsCustomCategory) {
+    customCategoryInput.value = "";
+  }
+}
+
+function setDeviceFormMode(isEditing) {
+  if (deviceFormAction) {
+    deviceFormAction.textContent = isEditing ? "Edit" : "Post a";
+  }
+  if (deviceSubmitLabel) {
+    deviceSubmitLabel.textContent = isEditing ? "Save changes" : "Post listing";
+  }
+  if (deviceEditCancel) {
+    deviceEditCancel.hidden = !isEditing;
+  }
+}
+
+function resetDevicePostForm() {
+  deviceEditingListingId = null;
+  deviceEditingImages = [];
+  if (devicePostForm) {
+    devicePostForm.reset();
+  }
+  setDeviceFormMode(false);
+  updateCustomCategoryVisibility();
+  if (deviceFeedback) {
+    deviceFeedback.textContent = "";
+    delete deviceFeedback.dataset.state;
+  }
+}
+
+function startDeviceListingEdit(listing) {
+  if (!devicePostForm || !deviceAdminUnlocked) {
+    return;
+  }
+
+  deviceEditingListingId = String(listing.id);
+  deviceEditingImages = getListingImages(listing);
+  devicePostForm.hidden = false;
+  devicePostForm.reset();
+
+  const titleInput = devicePostForm.querySelector("#device-title");
+  const priceInput = devicePostForm.querySelector("#device-price");
+  const conditionSelect = devicePostForm.querySelector("#device-condition");
+  const detailsInput = devicePostForm.querySelector("#device-details");
+  const phoneInput = devicePostForm.querySelector("#device-phone");
+  const imageInput = devicePostForm.querySelector("#device-image");
+  if (titleInput) {
+    titleInput.value = listing.title || "";
+  }
+  if (priceInput) {
+    priceInput.value = String(listing.price || "").replace(/,/g, "");
+  }
+  if (conditionSelect) {
+    conditionSelect.value = listing.condition || "";
+  }
+  if (detailsInput) {
+    detailsInput.value = listing.details || "";
+  }
+  if (phoneInput) {
+    phoneInput.value = listing.phone || "";
+  }
+  if (imageInput) {
+    imageInput.value = "";
+  }
+
+  if (deviceTypeSelect) {
+    const category = getProductCategory(listing);
+    const hasCategoryOption = Array.from(deviceTypeSelect.options)
+      .some((option) => option.value === category);
+    deviceTypeSelect.value = hasCategoryOption ? category : "Other";
+    deviceTypeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    if ((!hasCategoryOption || category === "Other") && customCategoryInput) {
+      customCategoryInput.value = category;
+    }
+  }
+
+  setDeviceFormMode(true);
+  if (deviceFeedback) {
+    deviceFeedback.textContent = "";
+    delete deviceFeedback.dataset.state;
+  }
+  devicePostForm.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function getTextSha256(text) {
@@ -346,6 +444,7 @@ async function unlockDeviceAdmin() {
 function lockDeviceAdmin() {
   deviceAdminUnlocked = false;
   window.sessionStorage.removeItem(deviceAdminSessionKey);
+  resetDevicePostForm();
   if (devicePostForm) {
     devicePostForm.hidden = true;
   }
@@ -366,19 +465,15 @@ if (deviceAdminLock) {
 }
 
 if (deviceTypeSelect && customCategoryRow && customCategoryInput && devicePostForm) {
-  const updateCustomCategoryVisibility = () => {
-    const needsCustomCategory = deviceTypeSelect.value === "Other";
-    customCategoryRow.hidden = !needsCustomCategory;
-    customCategoryInput.required = needsCustomCategory;
-    if (!needsCustomCategory) {
-      customCategoryInput.value = "";
-    }
-  };
   deviceTypeSelect.addEventListener("change", updateCustomCategoryVisibility);
   devicePostForm.addEventListener("reset", () => {
     window.setTimeout(updateCustomCategoryVisibility, 0);
   });
   updateCustomCategoryVisibility();
+}
+
+if (deviceEditCancel) {
+  deviceEditCancel.addEventListener("click", resetDevicePostForm);
 }
 
 function formatDevicePrice(price) {
@@ -718,9 +813,16 @@ function createDeviceCard(listing) {
   removeButton.setAttribute("aria-label", `Remove ${listing.title}`);
   removeButton.textContent = "Remove";
 
+  const editButton = document.createElement("button");
+  editButton.type = "button";
+  editButton.className = "device-edit-button";
+  editButton.dataset.editListing = listing.id;
+  editButton.setAttribute("aria-label", `Edit ${listing.title}`);
+  editButton.textContent = "Edit";
+
   actions.append(whatsapp);
   if (deviceAdminUnlocked) {
-    actions.append(removeButton);
+    actions.append(editButton, removeButton);
   }
   body.append(meta, title, details, actions);
   card.append(media, body);
@@ -853,6 +955,21 @@ if (deviceFilterGroup) {
 
 if (deviceListings) {
   deviceListings.addEventListener("click", (event) => {
+    const editButton = event.target.closest("[data-edit-listing]");
+    if (editButton) {
+      const listing = getDeviceListings()
+        .find((item) => String(item.id) === editButton.dataset.editListing);
+      if (!listing) {
+        if (deviceFeedback) {
+          deviceFeedback.dataset.state = "error";
+          deviceFeedback.textContent = "This listing is no longer available. Refresh the listings and try again.";
+        }
+        return;
+      }
+      startDeviceListingEdit(listing);
+      return;
+    }
+
     const removeButton = event.target.closest("[data-remove-listing]");
     if (!removeButton) {
       return;
@@ -918,6 +1035,19 @@ if (devicePostForm) {
     const formData = new FormData(devicePostForm);
     const imageInput = devicePostForm.querySelector("#device-image");
     const imageFiles = imageInput && imageInput.files ? Array.from(imageInput.files).slice(0, 5) : [];
+    const listings = getDeviceListings();
+    const isEditing = deviceEditingListingId !== null;
+    const editingListing = isEditing
+      ? listings.find((listing) => String(listing.id) === deviceEditingListingId)
+      : null;
+
+    if (isEditing && !editingListing) {
+      if (deviceFeedback) {
+        deviceFeedback.dataset.state = "error";
+        deviceFeedback.textContent = "This listing is no longer available. Refresh the listings and try again.";
+      }
+      return;
+    }
 
     if (imageFiles.some((file) => file.size > 5 * 1024 * 1024)) {
       if (deviceFeedback) {
@@ -928,12 +1058,16 @@ if (devicePostForm) {
     }
 
     const finishPost = (images) => {
-      const image = JSON.stringify(images);
-      const listings = getDeviceListings();
+      const listingImages = imageFiles.length
+        ? images
+        : editingListing
+          ? deviceEditingImages
+          : images;
+      const image = JSON.stringify(listingImages);
       const selectedCategory = String(formData.get("type"));
       const customCategory = String(formData.get("customType") || "").trim();
       const listing = {
-        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        id: editingListing ? editingListing.id : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         title: String(formData.get("title")).trim(),
         type: selectedCategory === "Other" ? customCategory : selectedCategory,
         price: String(formData.get("price")),
@@ -941,11 +1075,13 @@ if (devicePostForm) {
         details: String(formData.get("details")).trim(),
         phone: String(formData.get("phone")).trim(),
         image,
-        images
+        images: listingImages
       };
 
-      listings.unshift(listing);
-      if (!saveDeviceListings(listings)) {
+      const nextListings = editingListing
+        ? listings.map((item) => String(item.id) === String(editingListing.id) ? listing : item)
+        : [listing, ...listings];
+      if (!saveDeviceListings(nextListings)) {
         if (deviceFeedback) {
           deviceFeedback.dataset.state = "error";
           deviceFeedback.textContent = "The listing is too large or browser storage is unavailable.";
@@ -953,12 +1089,12 @@ if (devicePostForm) {
         return;
       }
 
-      devicePostForm.reset();
+      resetDevicePostForm();
       renderDeviceListings();
 
       if (deviceEndpoint) {
         const payload = new URLSearchParams({
-          action: "deviceListing",
+          action: isEditing ? "updateDeviceListing" : "deviceListing",
           title: listing.title,
           type: listing.type,
           price: listing.price,
@@ -968,27 +1104,79 @@ if (devicePostForm) {
           image: listing.image,
           images: JSON.stringify(listing.images)
         });
-        fetch(deviceEndpoint, {
+        if (editingListing) {
+          payload.set("id", String(editingListing.id));
+          payload.set("previousTitle", editingListing.title);
+          payload.set("previousPhone", editingListing.phone);
+        }
+        if (isEditing && deviceFeedback) {
+          deviceFeedback.dataset.state = "pending";
+          deviceFeedback.textContent = "Saving listing changes...";
+        }
+        const updateController = isEditing ? new AbortController() : null;
+        const updateTimeout = updateController
+          ? window.setTimeout(() => updateController.abort(), 15000)
+          : null;
+        const requestOptions = {
           method: "POST",
           mode: "no-cors",
           body: payload
-        }).then(async () => {
-          for (let attempt = 0; attempt < 4; attempt++) {
+        };
+        if (updateController) {
+          requestOptions.signal = updateController.signal;
+        }
+        fetch(deviceEndpoint, requestOptions).then(async () => {
+          for (let attempt = 0; attempt < (isEditing ? 5 : 4); attempt++) {
             await new Promise((resolve) => window.setTimeout(resolve, 1000 * (attempt + 1)));
-            if (await loadSharedDeviceListings()) {
+            const loaded = await loadSharedDeviceListings();
+            if (!isEditing && loaded) {
               break;
             }
+            if (isEditing && loaded) {
+              const sharedListing = getDeviceListings()
+                .find((item) => String(item.id) === String(listing.id));
+              const saved = sharedListing
+                && sharedListing.title === listing.title
+                && sharedListing.type === listing.type
+                && String(sharedListing.price).replace(/,/g, "") === listing.price
+                && sharedListing.condition === listing.condition
+                && sharedListing.details === (listing.details || "Contact me for more details.")
+                && sharedListing.phone === listing.phone;
+              if (saved) {
+                if (deviceFeedback) {
+                  deviceFeedback.dataset.state = "success";
+                  deviceFeedback.textContent = "Listing changes saved.";
+                }
+                return;
+              }
+            }
+          }
+          if (isEditing && deviceFeedback) {
+            deviceFeedback.dataset.state = "error";
+            deviceFeedback.textContent = "The shared store did not confirm the update. Deploy the latest Apps Script version and try again.";
           }
         }).catch((error) => {
           console.error("Shared device listing could not be submitted:", error);
+          if (isEditing && deviceFeedback) {
+            deviceFeedback.dataset.state = "error";
+            deviceFeedback.textContent = "The listing update could not be sent. Please try again.";
+          }
+        }).finally(() => {
+          if (updateTimeout) {
+            window.clearTimeout(updateTimeout);
+          }
         });
       }
 
       if (deviceFeedback) {
-        deviceFeedback.dataset.state = "success";
-        deviceFeedback.textContent = deviceEndpoint
-          ? "Your listing was submitted for shared viewing."
-          : "Your listing is live in this browser.";
+        if (!isEditing || !deviceEndpoint) {
+          deviceFeedback.dataset.state = "success";
+          deviceFeedback.textContent = deviceEndpoint
+            ? "Your listing was submitted for shared viewing."
+            : isEditing
+              ? "Your listing was updated in this browser."
+              : "Your listing is live in this browser.";
+        }
       }
     };
 

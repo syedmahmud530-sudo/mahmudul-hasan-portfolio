@@ -13,7 +13,7 @@ The enquiry spreadsheet and Apps Script web app have been created and deployed. 
 
 After each valid enquiry is added to the sheet, Apps Script sends a brief email alert to `syedmahmud530@gmail.com`. The alert does not include the sender's form contents.
 
-The same deployed Apps Script now also supports device listings. Update `google-apps-script/Code.gs`, deploy a new web-app version, and the website will read/write rows in the private `Device Listings` sheet. The public website can read listings, but only the password-protected admin controls expose the posting form.
+The same Apps Script also handles product listings in the private `Device Listings` sheet. Listing edits use the `updateDeviceListing` handler in `google-apps-script/Code.gs`. Apps Script is deployed separately from the static website, so deploy a new web-app version after updating this file before using the live edit feature. Only the password-protected admin controls expose listing management.
 
 To publish a code change, update `Code.gs` and save it. For email alerts, run `authorizeEmailNotifications` once in the Apps Script editor and approve the requested mail permission. Then use **Deploy → Manage deployments → Edit → New version → Deploy**.
 

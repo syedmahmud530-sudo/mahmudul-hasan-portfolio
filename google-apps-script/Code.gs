@@ -101,6 +101,64 @@ function doPost(event) {
       return jsonResponse({ ok: true });
     }
 
+    if (parameters.action === 'updateDeviceListing') {
+      const listingId = requiredValue(parameters.id, 20);
+      if (!/^[1-9][0-9]*$/.test(listingId) || !Number.isSafeInteger(Number(listingId))) {
+        throw new Error('Invalid listing ID.');
+      }
+
+      const previousTitle = requiredValue(parameters.previousTitle, 80);
+      const previousPhone = requiredValue(parameters.previousPhone, 16);
+      const listingImages = parseListingImages(parameters.images || parameters.image);
+      const listing = {
+        title: requiredValue(parameters.title, 80),
+        type: requiredValue(parameters.type, 20),
+        price: requiredValue(parameters.price, 20),
+        condition: requiredValue(parameters.condition, 30),
+        details: requiredValue(parameters.details || 'Contact me for more details.', 500),
+        phone: requiredValue(parameters.phone, 16),
+        images: listingImages
+      };
+
+      if (!/^\+?[0-9]{7,15}$/.test(listing.phone)) {
+        throw new Error('Invalid phone number.');
+      }
+
+      const lock = LockService.getScriptLock();
+      lock.waitLock(10000);
+      try {
+        const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
+        const sheet = spreadsheet.getSheetByName(LISTING_SHEET_NAME);
+        const rowNumber = Number(listingId) + 1;
+        if (!sheet || rowNumber > sheet.getLastRow()) {
+          throw new Error('Listing not found.');
+        }
+
+        const existingListing = sheet.getRange(rowNumber, 2, 1, 6).getDisplayValues()[0];
+        if (existingListing[0] !== previousTitle || existingListing[5] !== previousPhone) {
+          throw new Error('Listing changed before it could be updated.');
+        }
+
+        sheet.getRange(rowNumber, 2, 1, 11).setValues([[
+          safeCellValue(listing.title),
+          safeCellValue(listing.type),
+          safeCellValue(listing.price),
+          safeCellValue(listing.condition),
+          safeCellValue(listing.details),
+          safeCellValue(listing.phone),
+          safeCellValue(listing.images[0] || ''),
+          safeCellValue(listing.images[1] || ''),
+          safeCellValue(listing.images[2] || ''),
+          safeCellValue(listing.images[3] || ''),
+          safeCellValue(listing.images[4] || '')
+        ]]);
+      } finally {
+        lock.releaseLock();
+      }
+
+      return jsonResponse({ ok: true });
+    }
+
     if (parameters.action === 'deleteDeviceListing') {
       const title = requiredValue(parameters.title, 80);
       const phone = requiredValue(parameters.phone, 16);
