@@ -47,6 +47,8 @@ const ludoHomeLanes = [
   [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
   [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
 ];
+const carromPockets = [[58, 58], [582, 58], [58, 582], [582, 582]];
+const carromPocketRadius = 27;
 const firebaseSdkVersion = "11.10.0";
 const ludoContext = gameElements.ludoCanvas.getContext("2d");
 const carromContext = gameElements.carromCanvas.getContext("2d");
@@ -64,6 +66,7 @@ let carromAnimationFrame = 0;
 let carromSettledFrames = 0;
 let carromShotPoints = 0;
 let carromPointer = null;
+let carromPointerMode = "";
 let ludoTokenHits = [];
 
 function playerName() {
@@ -95,6 +98,8 @@ function closeRoomListener() {
 function showGameScreen(game, mode) {
   selectedGame = game;
   selectedMode = mode;
+  carromPointer = null;
+  carromPointerMode = "";
   clearTimers();
   gameElements.onlinePanel.hidden = mode !== "online";
   gameElements.gamePanel.hidden = mode === "online";
@@ -200,7 +205,7 @@ function startLocalGame(mode) {
   gameElements.localCountWrap.hidden = selectedGame !== "ludo" || mode !== "local";
   gameElements.diceDisplay.textContent = "—";
   gameElements.gameHelp.textContent = "Roll a six to bring a token onto the board.";
-  gameElements.carromHelp.textContent = "Drag backwards from the striker and release to shoot.";
+  gameElements.carromHelp.textContent = "Drag along your baseline to position the striker, then pull back and release to shoot.";
   setGameStatus("Your turn");
   if (selectedGame === "ludo") {
     renderLudo();
@@ -520,10 +525,9 @@ function drawCarrom() {
   ctx.strokeStyle = "#7a4b2d";
   ctx.lineWidth = 5;
   ctx.strokeRect(70, 70, 500, 500);
-  const pockets = [[58, 58], [582, 58], [58, 582], [582, 582]];
-  pockets.forEach(([x, y]) => {
+  carromPockets.forEach(([x, y]) => {
     ctx.beginPath();
-    ctx.arc(x, y, 27, 0, Math.PI * 2);
+    ctx.arc(x, y, carromPocketRadius, 0, Math.PI * 2);
     ctx.fillStyle = "#35271e";
     ctx.fill();
   });
@@ -577,7 +581,7 @@ function drawCarrom() {
     ctx.fill();
   }
 
-  if (carromPointer && !gameState.shotInProgress) {
+  if (carromPointer && carromPointerMode === "shoot" && !gameState.shotInProgress) {
     ctx.beginPath();
     ctx.moveTo(gameState.striker.x, gameState.striker.y);
     ctx.lineTo(carromPointer.x, carromPointer.y);
@@ -615,7 +619,7 @@ function renderCarrom() {
     const current = gameState.players[gameState.current];
     gameElements.carromHelp.textContent = current.bot
       ? "Computer is lining up a shot."
-      : `Drag back from the striker to shoot, ${current.name}.`;
+      : `Drag along your baseline to position the striker, then pull back and release to shoot, ${current.name}.`;
     setGameStatus(current.bot ? "Computer's turn" : `${current.name}'s turn`);
   }
 }
@@ -633,11 +637,21 @@ gameElements.carromCanvas.addEventListener("pointerdown", (event) => {
     return;
   }
   const point = carromPoint(event);
-  if (Math.hypot(point.x - gameState.striker.x, point.y - gameState.striker.y) <= gameState.striker.radius + 12) {
-    carromPointer = point;
-    gameElements.carromCanvas.setPointerCapture(event.pointerId);
-    drawCarrom();
+  const nearStriker = Math.hypot(point.x - gameState.striker.x, point.y - gameState.striker.y)
+    <= gameState.striker.radius + 12;
+  const onBaseline = Math.abs(point.y - gameState.striker.y) <= gameState.striker.radius + 12
+    && point.x >= 132 && point.x <= 508;
+  if (nearStriker) {
+    carromPointerMode = "shoot";
+  } else if (onBaseline) {
+    carromPointerMode = "position";
+    gameState.striker.x = Math.min(508 - gameState.striker.radius, Math.max(132 + gameState.striker.radius, point.x));
+  } else {
+    return;
   }
+  carromPointer = point;
+  gameElements.carromCanvas.setPointerCapture(event.pointerId);
+  drawCarrom();
 });
 
 gameElements.carromCanvas.addEventListener("pointermove", (event) => {
@@ -645,6 +659,9 @@ gameElements.carromCanvas.addEventListener("pointermove", (event) => {
     return;
   }
   carromPointer = carromPoint(event);
+  if (carromPointerMode === "position") {
+    gameState.striker.x = Math.min(508 - gameState.striker.radius, Math.max(132 + gameState.striker.radius, carromPointer.x));
+  }
   drawCarrom();
 });
 
@@ -653,14 +670,31 @@ gameElements.carromCanvas.addEventListener("pointerup", (event) => {
     return;
   }
   const point = carromPoint(event);
+  if (carromPointerMode === "position") {
+    gameState.striker.x = Math.min(508 - gameState.striker.radius, Math.max(132 + gameState.striker.radius, point.x));
+    carromPointer = null;
+    carromPointerMode = "";
+    drawCarrom();
+    publishRoomState();
+    return;
+  }
   const dx = gameState.striker.x - point.x;
   const dy = gameState.striker.y - point.y;
   carromPointer = null;
+  carromPointerMode = "";
   const distance = Math.min(140, Math.hypot(dx, dy));
   if (distance > 8) {
     const power = distance / 140 * 15;
     shootCarrom((dx / distance) * power, (dy / distance) * power);
   } else {
+    drawCarrom();
+  }
+});
+
+gameElements.carromCanvas.addEventListener("pointercancel", () => {
+  carromPointer = null;
+  carromPointerMode = "";
+  if (gameState && selectedGame === "carrom") {
     drawCarrom();
   }
 });
@@ -699,9 +733,21 @@ function pocketCarromDisc(disc) {
   }
 }
 
+function isCarromPocketApproach(disc, [pocketX, pocketY]) {
+  const dx = pocketX - disc.x;
+  const dy = pocketY - disc.y;
+  const speed = Math.hypot(disc.vx, disc.vy);
+  const reach = carromPocketRadius + disc.radius + 30;
+  if (!speed || Math.abs(dx) > reach || Math.abs(dy) > reach) {
+    return false;
+  }
+  const progress = dx * disc.vx + dy * disc.vy;
+  const distanceFromPath = Math.abs(dx * disc.vy - dy * disc.vx) / speed;
+  return progress > 0 && distanceFromPath <= carromPocketRadius + disc.radius + 2;
+}
+
 function updateCarromPhysics() {
   const discs = allCarromDiscs();
-  const pockets = [[58, 58], [582, 58], [58, 582], [582, 582]];
   discs.forEach((disc) => {
     disc.x += disc.vx;
     disc.y += disc.vy;
@@ -711,17 +757,20 @@ function updateCarromPhysics() {
       disc.vx = 0;
       disc.vy = 0;
     }
-    if (pockets.some(([x, y]) => Math.hypot(disc.x - x, disc.y - y) < 29)) {
+    const pocketed = carromPockets.some(([x, y]) =>
+      Math.hypot(disc.x - x, disc.y - y) <= carromPocketRadius + disc.radius + 2);
+    if (pocketed) {
       pocketCarromDisc(disc);
       return;
     }
     const min = 83 + disc.radius;
     const max = 557 - disc.radius;
-    if (disc.x < min || disc.x > max) {
+    const pocketApproach = carromPockets.some((pocket) => isCarromPocketApproach(disc, pocket));
+    if ((disc.x < min || disc.x > max) && !pocketApproach) {
       disc.x = Math.min(max, Math.max(min, disc.x));
       disc.vx *= -0.82;
     }
-    if (disc.y < min || disc.y > max) {
+    if ((disc.y < min || disc.y > max) && !pocketApproach) {
       disc.y = Math.min(max, Math.max(min, disc.y));
       disc.vy *= -0.82;
     }
