@@ -29,8 +29,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="css/style.css?v=site-optimization-2">
   <!-- EXTERNAL ASSETS AND THEME END -->
   <!-- STRUCTURED DATA START -->
   <script type="application/ld+json">
@@ -66,10 +65,11 @@
     }
   </script>
   <!-- STRUCTURED DATA END -->
-  <script src="js/script.js" defer></script>
+  <script src="js/script.js?v=site-optimization-1" defer></script>
 </head>
 
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <!-- SITE HEADER START -->
   <header class="site-header">
     <div class="container nav-wrap">
@@ -91,7 +91,7 @@
   </header>
   <!-- SITE HEADER END -->
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <!-- HOME HERO CAROUSEL START -->
     <section class="home-hero">
       <div class="container hero-grid">
@@ -135,7 +135,7 @@
         </div>
         <div class="hero-art">
           <div class="hero-image-frame">
-            <img src="assets/mahmudul-hasan.jpg" alt="Portrait of Syed Mahmud" fetchpriority="high">
+            <img src="assets/mahmudul-hasan.jpg" alt="Portrait of Syed Mahmud" width="433" height="576" decoding="async" fetchpriority="high">
           </div>
           <div class="floating-note"><span class="note-icon"><i class="bi bi-stars"></i></span><span><strong>Design with
                 purpose</strong><small>Based in Feni, Bangladesh</small></span></div>
@@ -168,7 +168,7 @@
           <p class="eyebrow">What guides my work</p>
           <h2 class="section-title">A clear purpose, a <span>better experience.</span></h2>
         </div>
-        <div class="purpose-grid grid grid-cols-1 gap-5 min-[701px]:grid-cols-2">
+        <div class="purpose-grid">
           <article class="purpose-card"><span class="icon-tile"><i class="bi bi-compass"></i></span>
             <h3>My mission</h3>
             <p>To make useful, accessible design feel within reach for people and small businesses with a story to tell.

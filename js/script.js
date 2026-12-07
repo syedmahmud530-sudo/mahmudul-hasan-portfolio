@@ -81,6 +81,10 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
 /* FOOTER DATE AND TIME START */
 const currentYear = document.querySelector("[data-current-year]");
 const liveTime = document.querySelector("[data-live-time]");
+const footerTimeFormatter = new Intl.DateTimeFormat("en-BD", {
+  dateStyle: "medium",
+  timeStyle: "short"
+});
 
 function updateFooterClock() {
   const now = new Date();
@@ -90,15 +94,12 @@ function updateFooterClock() {
   }
 
   if (liveTime) {
-    liveTime.textContent = new Intl.DateTimeFormat("en-BD", {
-      dateStyle: "medium",
-      timeStyle: "medium"
-    }).format(now);
+    liveTime.textContent = footerTimeFormatter.format(now);
   }
 }
 
 updateFooterClock();
-window.setInterval(updateFooterClock, 1000);
+window.setInterval(updateFooterClock, 60_000);
 /* FOOTER DATE AND TIME END */
 
 /* HOME HERO CAROUSEL START */
@@ -157,31 +158,41 @@ slideDots.forEach((dot) => {
 const certificateModalElement = document.querySelector("[data-certificate-modal]");
 const modalTitle = document.querySelector("[data-modal-title]");
 const modalDescription = document.querySelector("[data-modal-description]");
-const certificateModal = certificateModalElement && window.bootstrap
-  ? window.bootstrap.Modal.getOrCreateInstance(certificateModalElement)
+const certificateModalClose = certificateModalElement
+  ? certificateModalElement.querySelector("[data-certificate-modal-close]")
   : null;
 let lastFocusedCertificate = null;
 
 document.querySelectorAll("[data-certificate-title]").forEach((certificate) => {
   certificate.addEventListener("click", () => {
-    if (!certificateModal || !modalTitle || !modalDescription) {
-      console.error("Bootstrap Modal is unavailable; certificate details cannot be opened.");
+    if (!certificateModalElement || !modalTitle || !modalDescription
+      || typeof certificateModalElement.showModal !== "function") {
+      console.error("Certificate dialog is unavailable; certificate details cannot be opened.");
       return;
     }
 
     lastFocusedCertificate = certificate;
     modalTitle.textContent = certificate.dataset.certificateTitle || "Certificate details";
     modalDescription.textContent = certificate.dataset.certificateDetail || "Add certificate details here.";
-    certificateModal.show();
+    certificateModalElement.showModal();
   });
 });
 
 if (certificateModalElement) {
-  certificateModalElement.addEventListener("hidden.bs.modal", () => {
+  certificateModalElement.addEventListener("close", () => {
     if (lastFocusedCertificate) {
       lastFocusedCertificate.focus();
     }
   });
+  certificateModalElement.addEventListener("click", (event) => {
+    if (event.target === certificateModalElement) {
+      certificateModalElement.close();
+    }
+  });
+}
+
+if (certificateModalClose && certificateModalElement) {
+  certificateModalClose.addEventListener("click", () => certificateModalElement.close());
 }
 /* CERTIFICATE MODAL END */
 
@@ -599,6 +610,7 @@ async function loadListingDetailPage() {
     mainImage.className = "listing-gallery-main";
     mainImage.src = listingImages[0];
     mainImage.alt = title;
+    mainImage.decoding = "async";
     gallery.append(mainImage);
 
     if (listingImages.length > 1) {
@@ -612,6 +624,8 @@ async function loadListingDetailPage() {
         const thumbImage = document.createElement("img");
         thumbImage.src = imageUrl;
         thumbImage.alt = `${title} photo ${index + 1}`;
+        thumbImage.loading = "lazy";
+        thumbImage.decoding = "async";
         thumbnail.append(thumbImage);
         thumbnail.addEventListener("click", () => {
           mainImage.src = imageUrl;
@@ -732,6 +746,7 @@ function createDeviceCard(listing) {
     image.src = listing.image;
     image.alt = listing.title;
     image.loading = "lazy";
+    image.decoding = "async";
     media.append(image);
   } else {
     const icon = document.createElement("i");
