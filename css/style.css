@@ -2968,3 +2968,490 @@ a.contact-info-card:hover {
   }
 }
 /* RESPONSIVE LAYOUT END */
+
+/* GAME LOUNGE START */
+.game-lounge {
+  min-height: 70vh;
+  background: linear-gradient(180deg, rgba(217, 243, 235, 0.26), transparent 38%);
+}
+
+.game-lounge [hidden] {
+  display: none !important;
+}
+
+.game-lounge-heading,
+.game-mode-heading,
+.game-board-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.game-lounge-heading {
+  margin-bottom: 32px;
+}
+
+.game-name-field,
+.room-code-field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.game-name-field input,
+.room-code-input input {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.game-picker,
+.game-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.game-choice,
+.game-mode-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.game-choice:hover,
+.game-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--teal);
+  box-shadow: var(--shadow);
+}
+
+.game-choice.is-selected {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(14, 139, 120, 0.12);
+}
+
+.game-choice-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border-radius: 16px;
+  font-size: 1.5rem;
+}
+
+.game-choice-ludo {
+  background: #e8f4ec;
+  color: #16784e;
+}
+
+.game-choice-carrom {
+  background: #f8efe2;
+  color: #a36125;
+}
+
+.game-choice > span:nth-child(2),
+.game-mode-card > span {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+
+.game-choice strong,
+.game-mode-card strong {
+  font-family: var(--display);
+  font-size: 1.02rem;
+}
+
+.game-choice small,
+.game-mode-card small {
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.game-choice-arrow {
+  color: var(--teal);
+}
+
+.game-mode-panel,
+.online-room-panel,
+.game-board-panel {
+  margin-top: 26px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: 0 16px 42px rgba(38, 70, 63, 0.07);
+}
+
+.game-mode-heading {
+  margin-bottom: 20px;
+}
+
+.game-mode-heading h3,
+.online-room-panel h3,
+.game-board-heading h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+  letter-spacing: -0.035em;
+}
+
+.game-mode-caption {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.game-mode-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.game-mode-card {
+  align-items: flex-start;
+  padding: 18px;
+}
+
+.game-mode-card > i:first-child {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--teal-dark);
+  font-size: 1.1rem;
+}
+
+.game-mode-card > i:last-child {
+  align-self: center;
+  color: var(--teal);
+}
+
+.game-setup-note,
+.online-status,
+.game-help,
+.carrom-note {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.local-player-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.local-player-count select {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.game-setup-note {
+  margin: 18px 0 0;
+}
+
+.online-room-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.8fr);
+  gap: 20px 36px;
+}
+
+.online-room-copy {
+  max-width: 520px;
+  color: var(--muted);
+}
+
+.online-room-actions {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.button-outline {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+.button-outline:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.button:disabled,
+.game-mode-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.room-code-input {
+  display: flex;
+  gap: 8px;
+}
+
+.room-code-input input {
+  min-width: 0;
+  flex: 1;
+  text-transform: uppercase;
+}
+
+.online-status {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.game-board-panel {
+  overflow: hidden;
+}
+
+.game-board-heading {
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.game-board-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.game-turn-status {
+  margin-right: 6px;
+  color: var(--teal-dark);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.game-back-button {
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.ludo-layout,
+.carrom-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  align-items: center;
+  gap: 24px;
+}
+
+.ludo-board-wrap,
+.carrom-board-wrap {
+  width: min(100%, 620px);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #e8f3ec;
+}
+
+.ludo-board,
+.carrom-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.game-control-card {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.dice-display {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin: 16px 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(16, 42, 42, 0.08);
+}
+
+.dice-roll-button {
+  width: 100%;
+}
+
+.game-help {
+  min-height: 40px;
+  margin-bottom: 18px;
+}
+
+.ludo-players,
+.ludo-token-picker {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ludo-player-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.ludo-player-row.is-active {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.player-color-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+}
+
+.ludo-token-picker button {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ludo-token-picker button:hover {
+  border-color: var(--teal);
+}
+
+.carrom-score {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.carrom-score-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+}
+
+.carrom-note {
+  margin-bottom: 0;
+}
+
+.game-safety-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+:root[data-theme="dark"] .game-choice-ludo {
+  background: #203d31;
+  color: #8de0b5;
+}
+
+:root[data-theme="dark"] .game-choice-carrom {
+  background: #3d3021;
+  color: #f2bf80;
+}
+
+:root[data-theme="dark"] .ludo-board-wrap {
+  background: #183229;
+}
+
+:root[data-theme="dark"] .carrom-board-wrap {
+  background: #6a4528;
+}
+
+@media (max-width: 900px) {
+  .online-room-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .ludo-layout,
+  .carrom-layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+}
+
+@media (max-width: 700px) {
+  .game-lounge-heading,
+  .game-mode-heading,
+  .game-board-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .game-name-field {
+    width: 100%;
+  }
+
+  .game-picker,
+  .game-mode-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .game-choice {
+    padding: 16px;
+  }
+
+  .game-mode-card {
+    padding: 15px;
+  }
+
+  .ludo-layout,
+  .carrom-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .game-board-actions {
+    width: 100%;
+  }
+
+  .game-control-card {
+    width: 100%;
+  }
+
+  .game-turn-status {
+    width: 100%;
+  }
+}
+/* GAME LOUNGE END */

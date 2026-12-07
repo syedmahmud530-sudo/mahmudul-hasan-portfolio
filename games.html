@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Games | Syed Mahmud</title>
+  <meta name="description" content="Play Ludo and Carrom by yourself, with friends, or online.">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://syedmahmud.netlify.app/games.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css?v=game-hub-1">
+  <script src="js/script.js?v=site-optimization-1" defer></script>
+  <script src="js/games.js?v=game-hub-4" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Syed Mahmud home"><span class="brand-mark">S</span><span>Syed Mahmud<span class="brand-dot">.</span></span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><i class="bi bi-list"></i></button>
+      <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="portfolio.html">Portfolio</a>
+        <a class="nav-link" href="products.html">Products</a>
+        <a class="nav-link active" href="games.html" aria-current="page">Games</a>
+        <a class="nav-link" href="services.html">Services</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <a class="button button-small nav-cta" href="contact.html#contact-form">Let's talk <i class="bi bi-arrow-up-right"></i></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="page-hero game-hero">
+      <div class="container page-hero-inner">
+        <p class="eyebrow">Take a break and play</p>
+        <h1>Good games. <span>Good company.</span></h1>
+        <p>Play a quick game solo, pass the phone to a friend, or meet someone online.</p>
+        <div class="breadcrumbs"><a href="index.html">Home</a><i class="bi bi-chevron-right"></i><span>Games</span></div>
+      </div>
+    </section>
+
+    <section class="section game-lounge" id="game-lounge">
+      <div class="container">
+        <div class="game-lounge-heading">
+          <div>
+            <p class="eyebrow">The game room</p>
+            <h2 class="section-title">Choose your <span>next move.</span></h2>
+          </div>
+          <label class="game-name-field" for="player-name">
+            <span>Your player name</span>
+            <input id="player-name" type="text" maxlength="18" autocomplete="nickname" placeholder="Enter a nickname">
+          </label>
+        </div>
+
+        <div class="game-picker" aria-label="Choose a game">
+          <button class="game-choice is-selected" type="button" data-game-choice="ludo" aria-pressed="true">
+            <span class="game-choice-icon game-choice-ludo" aria-hidden="true"><i class="bi bi-dice-5"></i></span>
+            <span><strong>Ludo</strong><small>Roll, race, and send tokens home.</small></span>
+            <i class="bi bi-arrow-up-right game-choice-arrow" aria-hidden="true"></i>
+          </button>
+          <button class="game-choice" type="button" data-game-choice="carrom" aria-pressed="false">
+            <span class="game-choice-icon game-choice-carrom" aria-hidden="true"><i class="bi bi-circle"></i></span>
+            <span><strong>Carrom</strong><small>Line up your striker and pocket coins.</small></span>
+            <i class="bi bi-arrow-up-right game-choice-arrow" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="game-mode-panel">
+          <div class="game-mode-heading">
+            <div>
+              <p class="eyebrow">Pick how to play</p>
+              <h3 data-mode-heading>Ready for a Ludo match?</h3>
+            </div>
+            <p class="game-mode-caption">No account needed for local play.</p>
+          </div>
+          <div class="game-mode-grid">
+            <button class="game-mode-card" type="button" data-game-mode="solo">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <span><strong>Play solo</strong><small>Practice against the computer.</small></span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+            <button class="game-mode-card" type="button" data-game-mode="local">
+              <i class="bi bi-people" aria-hidden="true"></i>
+              <span><strong>Play with friends</strong><small>Take turns on the same device.</small></span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+            <button class="game-mode-card" type="button" data-game-mode="online">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span><strong>Play online</strong><small>Create a room or find a player.</small></span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
+          <label class="local-player-count" data-local-count-wrap hidden for="local-player-count">
+            <span>Players for local Ludo</span>
+            <select id="local-player-count" data-local-player-count>
+              <option value="2">2 players</option>
+              <option value="3">3 players</option>
+              <option value="4">4 players</option>
+            </select>
+          </label>
+          <p class="game-setup-note" data-game-setup-note role="status">Online games will be available after Firebase is configured.</p>
+        </div>
+
+        <section class="online-room-panel" data-online-panel hidden aria-labelledby="online-title">
+          <div>
+            <p class="eyebrow">Play over the internet</p>
+            <h3 id="online-title">Invite a friend or find a match.</h3>
+            <p class="online-room-copy">Share a room code with a friend, or join a public match. Choose the same game to play together.</p>
+          </div>
+          <div class="online-room-actions">
+            <button class="button" type="button" data-create-room disabled>Create private room</button>
+            <button class="button button-outline" type="button" data-quick-match disabled>Find a player</button>
+            <label class="room-code-field" for="room-code">
+              <span>Have a room code?</span>
+              <span class="room-code-input"><input id="room-code" type="text" maxlength="8" autocomplete="off" placeholder="8-character code"><button class="button button-small" type="button" data-join-room disabled>Join</button></span>
+            </label>
+          </div>
+          <p class="online-status" data-online-status role="status" aria-live="polite">Online play needs Firebase setup.</p>
+        </section>
+
+        <section class="game-board-panel" data-game-panel hidden aria-labelledby="active-game-title">
+          <div class="game-board-heading">
+            <div>
+              <p class="eyebrow" data-active-mode-label>Local game</p>
+              <h3 id="active-game-title" data-active-game-title>Ludo</h3>
+            </div>
+            <div class="game-board-actions">
+              <span class="game-turn-status" data-turn-status role="status" aria-live="polite">Your turn</span>
+              <button class="button button-outline button-small" type="button" data-new-game>New game</button>
+              <button class="game-back-button" type="button" data-back-to-games><i class="bi bi-arrow-left"></i> Games</button>
+            </div>
+          </div>
+
+          <div class="ludo-layout" data-ludo-panel>
+            <div class="ludo-board-wrap">
+              <canvas class="ludo-board" data-ludo-board width="600" height="600" role="img" aria-label="Ludo board. Choose a token after rolling the dice."></canvas>
+            </div>
+            <aside class="game-control-card">
+              <p class="eyebrow">Your move</p>
+              <div class="dice-display" data-dice-display aria-label="Dice not rolled yet">—</div>
+              <button class="button dice-roll-button" type="button" data-roll-dice>Roll dice</button>
+              <p class="game-help" data-game-help>Roll a six to bring a token onto the board.</p>
+              <div class="ludo-players" data-ludo-players aria-label="Players"></div>
+              <div class="ludo-token-picker" data-token-picker aria-label="Choose a token to move"></div>
+            </aside>
+          </div>
+
+          <div class="carrom-layout" data-carrom-panel hidden>
+            <div class="carrom-board-wrap">
+              <canvas class="carrom-board" data-carrom-board width="640" height="640" role="img" aria-label="Carrom board. Drag backwards from the striker and release to shoot."></canvas>
+            </div>
+            <aside class="game-control-card">
+              <p class="eyebrow">Line up your shot</p>
+              <div class="carrom-score" data-carrom-score></div>
+              <p class="game-help" data-carrom-help>Drag from the striker opposite the direction you want it to travel.</p>
+              <button class="button button-outline" type="button" data-carrom-reset>Reset board</button>
+              <p class="carrom-note">Pocket your color to keep your turn. Pocket the queen to score a bonus.</p>
+            </aside>
+          </div>
+        </section>
+
+        <p class="game-safety-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Play for fun. Use a nickname and never share personal details in a room.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="index.html"><span class="brand-mark">S</span><span>Syed Mahmud<span class="brand-dot">.</span></span></a>
+        <p>Thoughtful digital design, made with care in Feni, Bangladesh.</p>
+      </div>
+      <div class="footer-links">
+        <h2>Explore</h2>
+        <a href="about.html">About</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="products.html">Products</a>
+        <a href="games.html">Games</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h2>Say hello</h2>
+        <a href="mailto:syedmahmud530@gmail.com">syedmahmud530@gmail.com</a>
+        <a href="tel:+8801895282867">+880 1895-282867</a>
+        <a href="https://wa.me/8801895282867" target="_blank" rel="noopener">WhatsApp: +880 1895-282867</a>
+        <p>Feni Sadar, Feni, Bangladesh</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-current-year>2026</span> Syed Mahmud. All rights reserved.</p>
+      <p><i class="bi bi-clock"></i> <span data-live-time>Local time loading…</span></p>
+    </div>
+  </footer>
+</body>
+
+</html>

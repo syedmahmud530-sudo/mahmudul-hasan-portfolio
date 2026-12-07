@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null && (data.child('status').val() == 'waiting' || data.child('players').child(auth.uid).exists())",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() == auth.uid) || (data.exists() && newData.child('hostUid').val() == data.child('hostUid').val() && newData.child('game').val() == data.child('game').val() && newData.child('createdAt').val() == data.child('createdAt').val() && (data.child('players').child(auth.uid).exists() || (data.child('status').val() == 'waiting' && !data.child('players').child(auth.uid).exists() && newData.child('players').child(auth.uid).exists() && newData.child('players').child(auth.uid).child('seat').val() == 1))))",
+        ".validate": "newData.hasChildren(['game', 'hostUid', 'status', 'players', 'createdAt'])",
+        "game": {
+          ".validate": "newData.val() == 'ludo' || newData.val() == 'carrom'"
+        },
+        "hostUid": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.val() == 'waiting' || newData.val() == 'playing'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "players": {
+          "$uid": {
+            ".validate": "newData.hasChildren(['name', 'seat']) && newData.child('name').isString() && newData.child('name').val().length <= 18 && newData.child('seat').isNumber() && newData.child('seat').val() >= 0 && newData.child('seat').val() <= 1"
+          }
+        },
+        "state": {
+          ".validate": "newData.hasChildren(['players'])"
+        }
+      }
+    },
+    "matchmaking": {
+      "$game": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "auth != null && auth.uid == $uid && newData.isString() && newData.val().length == 8"
+        }
+      }
+    }
+  }
+}
