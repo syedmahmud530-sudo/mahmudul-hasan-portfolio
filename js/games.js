@@ -34,6 +34,19 @@ const playerColors = [
   { name: "Blue", fill: "#4386e8", pale: "#dfebff", dark: "#285ca7" }
 ];
 const safeLudoSpaces = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+const ludoTrack = [
+  [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6], [0, 7], [0, 8],
+  [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14], [7, 14],
+  [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+  [14, 7], [14, 6], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1],
+  [8, 0], [7, 0], [6, 0]
+];
+const ludoHomeLanes = [
+  [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]],
+  [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
+  [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
+  [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
+];
 const firebaseSdkVersion = "11.10.0";
 const ludoContext = gameElements.ludoCanvas.getContext("2d");
 const carromContext = gameElements.carromCanvas.getContext("2d");
@@ -198,73 +211,92 @@ function startLocalGame(mode) {
   }
 }
 
-function ludoPathPosition(index, radius) {
-  const angle = -Math.PI / 2 + (index / 52) * Math.PI * 2;
+function ludoCellPosition(column, row) {
+  const cellSize = 36;
+  const boardOffset = 30;
   return {
-    x: 300 + Math.cos(angle) * radius,
-    y: 300 + Math.sin(angle) * radius,
-    angle
+    x: boardOffset + (column + 0.5) * cellSize,
+    y: boardOffset + (row + 0.5) * cellSize
   };
+}
+
+function ludoPathPosition(index) {
+  const [column, row] = ludoTrack[(index + ludoTrack.length - 1) % ludoTrack.length];
+  return ludoCellPosition(column, row);
+}
+
+function ludoHomePosition(playerIndex, step) {
+  const laneCell = ludoHomeLanes[playerIndex][step - 52];
+  return laneCell ? ludoCellPosition(laneCell[0], laneCell[1]) : { x: 300, y: 300 };
 }
 
 function drawLudoBoard() {
   const ctx = ludoContext;
+  const cellSize = 36;
+  const boardOffset = 30;
+  const yardSize = cellSize * 6;
   ctx.clearRect(0, 0, 600, 600);
   ctx.fillStyle = "#f4f8f3";
   ctx.fillRect(0, 0, 600, 600);
 
   const yards = [
-    { x: 24, y: 24, color: 0 },
-    { x: 420, y: 24, color: 1 },
-    { x: 420, y: 420, color: 2 },
-    { x: 24, y: 420, color: 3 }
+    { x: boardOffset, y: boardOffset, color: 0 },
+    { x: boardOffset, y: boardOffset + cellSize * 9, color: 1 },
+    { x: boardOffset + cellSize * 9, y: boardOffset + cellSize * 9, color: 2 },
+    { x: boardOffset + cellSize * 9, y: boardOffset, color: 3 }
   ];
   yards.forEach((yard) => {
     ctx.fillStyle = playerColors[yard.color].pale;
-    ctx.beginPath();
-    ctx.roundRect(yard.x, yard.y, 156, 156, 24);
-    ctx.fill();
+    ctx.fillRect(yard.x, yard.y, yardSize, yardSize);
     ctx.strokeStyle = playerColors[yard.color].fill;
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  });
-
-  ctx.strokeStyle = "#d3dfd8";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(300, 300, 222, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(300, 300, 185, 0, Math.PI * 2);
-  ctx.stroke();
-
-  for (let index = 0; index < 52; index += 1) {
-    const spot = ludoPathPosition(index, 203);
-    ctx.beginPath();
-    ctx.arc(spot.x, spot.y, 13, 0, Math.PI * 2);
-    ctx.fillStyle = safeLudoSpaces.has(index) ? playerColors[Math.floor(index / 13)].pale : "#ffffff";
-    ctx.fill();
-    ctx.strokeStyle = safeLudoSpaces.has(index) ? playerColors[Math.floor(index / 13)].fill : "#cbd8d0";
     ctx.lineWidth = 2;
-    ctx.stroke();
-  }
+    ctx.strokeRect(yard.x, yard.y, yardSize, yardSize);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(yard.x + 24, yard.y + 24, yardSize - 48, yardSize - 48);
+    ctx.strokeStyle = playerColors[yard.color].fill;
+    ctx.strokeRect(yard.x + 24, yard.y + 24, yardSize - 48, yardSize - 48);
+  });
 
-  ctx.beginPath();
-  ctx.arc(300, 300, 59, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffffff";
-  ctx.fill();
-  ctx.strokeStyle = "#d3dfd8";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  playerColors.forEach((color, index) => {
-    const angle = -Math.PI / 2 + (index / 4) * Math.PI * 2;
-    const x = 300 + Math.cos(angle) * 26;
-    const y = 300 + Math.sin(angle) * 26;
+  for (let index = 0; index < ludoTrack.length; index += 1) {
+    const [column, row] = ludoTrack[index];
+    const spot = ludoCellPosition(column, row);
+    ctx.fillStyle = safeLudoSpaces.has(index) ? playerColors[Math.floor(index / 13)].pale : "#ffffff";
+    ctx.fillRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+    ctx.strokeStyle = "#cbd8d0";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+  });
+
+  ludoHomeLanes.forEach((lane, playerIndex) => {
+    lane.forEach(([column, row]) => {
+      const spot = ludoCellPosition(column, row);
+      ctx.fillStyle = playerColors[playerIndex].pale;
+      ctx.fillRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+      ctx.strokeStyle = "#cbd8d0";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+    });
+  });
+
+  const center = 300;
+  const halfCenter = cellSize * 1.5;
+  const centerTriangles = [
+    { color: 0, points: [[center, center], [center - halfCenter, center - halfCenter], [center + halfCenter, center - halfCenter]] },
+    { color: 1, points: [[center, center], [center - halfCenter, center - halfCenter], [center - halfCenter, center + halfCenter]] },
+    { color: 2, points: [[center, center], [center - halfCenter, center + halfCenter], [center + halfCenter, center + halfCenter]] },
+    { color: 3, points: [[center, center], [center + halfCenter, center - halfCenter], [center + halfCenter, center + halfCenter]] }
+  ];
+  centerTriangles.forEach(({ color, points }) => {
     ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    ctx.fillStyle = color.fill;
+    ctx.moveTo(points[0][0], points[0][1]);
+    points.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = playerColors[color].fill;
     ctx.fill();
   });
+  ctx.strokeStyle = "#73847b";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(center - halfCenter, center - halfCenter, cellSize * 3, cellSize * 3);
 
   gameState.players.forEach((player, playerIndex) => {
     const color = playerColors[player.colorIndex];
@@ -273,17 +305,17 @@ function drawLudoBoard() {
       let x;
       let y;
       if (step < 0) {
-        x = yard.x + 52 + (tokenIndex % 2) * 52;
-        y = yard.y + 52 + Math.floor(tokenIndex / 2) * 52;
+        x = yard.x + 72 + (tokenIndex % 2) * 72;
+        y = yard.y + 72 + Math.floor(tokenIndex / 2) * 72;
       } else if (step >= 57) {
         x = 300;
         y = 300;
       } else if (step >= 52) {
-        const home = ludoPathPosition((playerIndex * 13 + 12) % 52, 180 - (step - 51) * 26);
+        const home = ludoHomePosition(playerIndex, step);
         x = home.x;
         y = home.y;
       } else {
-        const position = ludoPathPosition((playerIndex * 13 + step) % 52, 203);
+        const position = ludoPathPosition((playerIndex * 13 + step) % 52);
         x = position.x;
         y = position.y;
       }
@@ -353,7 +385,8 @@ function isCurrentPlayersTurn() {
   if (!gameState) {
     return false;
   }
-  const current = gameState.players[gameState.turn];
+  const currentPlayerIndex = selectedGame === "carrom" ? gameState.current : gameState.turn;
+  const current = gameState.players[currentPlayerIndex];
   if (!current) {
     return false;
   }
