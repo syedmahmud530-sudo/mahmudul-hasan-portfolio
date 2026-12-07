@@ -65,6 +65,8 @@ let ludoBotTimer = 0;
 let carromAnimationFrame = 0;
 let carromSettledFrames = 0;
 let carromShotPoints = 0;
+let carromQueenPocketedThisShot = false;
+let carromOwnCoinPocketedThisShot = false;
 let carromPointer = null;
 let carromPointerMode = "";
 let ludoTokenHits = [];
@@ -192,6 +194,13 @@ function createCarromState(players) {
 
 function startLocalGame(mode) {
   closeRoomListener();
+  clearTimers();
+  carromShotPoints = 0;
+  carromSettledFrames = 0;
+  carromQueenPocketedThisShot = false;
+  carromOwnCoinPocketedThisShot = false;
+  carromPointer = null;
+  carromPointerMode = "";
   gameState = selectedGame === "ludo"
     ? createLudoState(getLocalPlayers(mode))
     : createCarromState(getLocalPlayers(mode));
@@ -235,14 +244,103 @@ function ludoHomePosition(playerIndex, step) {
   return laneCell ? ludoCellPosition(laneCell[0], laneCell[1]) : { x: 300, y: 300 };
 }
 
+function roundedRectPath(ctx, x, y, width, height, radius) {
+  const corner = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + corner, y);
+  ctx.lineTo(x + width - corner, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + corner);
+  ctx.lineTo(x + width, y + height - corner);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - corner, y + height);
+  ctx.lineTo(x + corner, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - corner);
+  ctx.lineTo(x, y + corner);
+  ctx.quadraticCurveTo(x, y, x + corner, y);
+  ctx.closePath();
+}
+
+function drawRaisedPiece(ctx, x, y, radius, palette, label = "") {
+  ctx.save();
+  ctx.shadowColor = "rgba(7, 17, 20, 0.36)";
+  ctx.shadowBlur = radius * 0.55;
+  ctx.shadowOffsetY = radius * 0.24;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  const gradient = ctx.createRadialGradient(
+    x - radius * 0.35,
+    y - radius * 0.42,
+    radius * 0.04,
+    x,
+    y,
+    radius
+  );
+  gradient.addColorStop(0, "#ffffff");
+  gradient.addColorStop(0.24, palette.pale);
+  gradient.addColorStop(0.72, palette.fill);
+  gradient.addColorStop(1, palette.dark);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+  ctx.shadowColor = "transparent";
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+  ctx.lineWidth = Math.max(1.5, radius * 0.12);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x - radius * 0.32, y - radius * 0.38, radius * 0.16, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+  ctx.fill();
+  if (label) {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `700 ${Math.max(9, radius * 0.72)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, x, y + 1);
+  }
+  ctx.restore();
+}
+
+function drawLudoTile(ctx, spot, size, fill, border) {
+  ctx.save();
+  ctx.shadowColor = "rgba(29, 39, 38, 0.17)";
+  ctx.shadowBlur = 3;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = fill;
+  ctx.fillRect(spot.x - size / 2 + 1, spot.y - size / 2 + 1, size - 2, size - 2);
+  ctx.restore();
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1;
+  ctx.strokeRect(spot.x - size / 2 + 1, spot.y - size / 2 + 1, size - 2, size - 2);
+}
+
 function drawLudoBoard() {
   const ctx = ludoContext;
   const cellSize = 36;
   const boardOffset = 30;
   const yardSize = cellSize * 6;
   ctx.clearRect(0, 0, 600, 600);
-  ctx.fillStyle = "#f4f8f3";
+  ctx.fillStyle = "#111d20";
   ctx.fillRect(0, 0, 600, 600);
+  const frame = ctx.createLinearGradient(12, 12, 588, 588);
+  frame.addColorStop(0, "#d0a66d");
+  frame.addColorStop(0.26, "#80542f");
+  frame.addColorStop(0.56, "#b47b43");
+  frame.addColorStop(1, "#38261c");
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.42)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 8;
+  roundedRectPath(ctx, 12, 12, 576, 576, 28);
+  ctx.fillStyle = frame;
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255, 224, 172, 0.58)";
+  ctx.lineWidth = 2;
+  roundedRectPath(ctx, 20, 20, 560, 560, 22);
+  ctx.stroke();
+  roundedRectPath(ctx, 27, 27, 546, 546, 17);
+  ctx.fillStyle = "#ede6d7";
+  ctx.fill();
 
   const yards = [
     { x: boardOffset, y: boardOffset, color: 0 },
@@ -251,35 +349,44 @@ function drawLudoBoard() {
     { x: boardOffset + cellSize * 9, y: boardOffset, color: 3 }
   ];
   yards.forEach((yard) => {
-    ctx.fillStyle = playerColors[yard.color].pale;
-    ctx.fillRect(yard.x, yard.y, yardSize, yardSize);
+    const color = playerColors[yard.color];
+    const yardGradient = ctx.createLinearGradient(yard.x, yard.y, yard.x + yardSize, yard.y + yardSize);
+    yardGradient.addColorStop(0, "#fffdf7");
+    yardGradient.addColorStop(1, color.pale);
+    ctx.save();
+    ctx.shadowColor = "rgba(12, 22, 24, 0.2)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 4;
+    roundedRectPath(ctx, yard.x, yard.y, yardSize, yardSize, 10);
+    ctx.fillStyle = yardGradient;
+    ctx.fill();
+    ctx.restore();
     ctx.strokeStyle = playerColors[yard.color].fill;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(yard.x, yard.y, yardSize, yardSize);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(yard.x + 24, yard.y + 24, yardSize - 48, yardSize - 48);
+    ctx.lineWidth = 2.5;
+    roundedRectPath(ctx, yard.x, yard.y, yardSize, yardSize, 10);
+    ctx.stroke();
+    const baseGradient = ctx.createLinearGradient(yard.x, yard.y + 24, yard.x + yardSize, yard.y + yardSize);
+    baseGradient.addColorStop(0, "#ffffff");
+    baseGradient.addColorStop(1, "#e8e1d3");
+    roundedRectPath(ctx, yard.x + 24, yard.y + 24, yardSize - 48, yardSize - 48, 9);
+    ctx.fillStyle = baseGradient;
+    ctx.fill();
     ctx.strokeStyle = playerColors[yard.color].fill;
-    ctx.strokeRect(yard.x + 24, yard.y + 24, yardSize - 48, yardSize - 48);
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   });
 
   for (let index = 0; index < ludoTrack.length; index += 1) {
     const [column, row] = ludoTrack[index];
     const spot = ludoCellPosition(column, row);
-    ctx.fillStyle = safeLudoSpaces.has(index) ? playerColors[Math.floor(index / 13)].pale : "#ffffff";
-    ctx.fillRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
-    ctx.strokeStyle = "#cbd8d0";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+    const safeColor = playerColors[Math.floor(index / 13)];
+    drawLudoTile(ctx, spot, cellSize, safeLudoSpaces.has(index) ? safeColor.pale : "#fffdf8", "#c5c0b5");
   }
 
   ludoHomeLanes.forEach((lane, playerIndex) => {
     lane.forEach(([column, row]) => {
       const spot = ludoCellPosition(column, row);
-      ctx.fillStyle = playerColors[playerIndex].pale;
-      ctx.fillRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
-      ctx.strokeStyle = "#cbd8d0";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
+      drawLudoTile(ctx, spot, cellSize, playerColors[playerIndex].pale, "#c5c0b5");
     });
   });
 
@@ -296,12 +403,23 @@ function drawLudoBoard() {
     ctx.moveTo(points[0][0], points[0][1]);
     points.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
     ctx.closePath();
-    ctx.fillStyle = playerColors[color].fill;
+    const gradient = ctx.createLinearGradient(center, center, points[1][0], points[1][1]);
+    gradient.addColorStop(0, playerColors[color].fill);
+    gradient.addColorStop(1, playerColors[color].dark);
+    ctx.fillStyle = gradient;
     ctx.fill();
   });
   ctx.strokeStyle = "#73847b";
   ctx.lineWidth = 2;
   ctx.strokeRect(center - halfCenter, center - halfCenter, cellSize * 3, cellSize * 3);
+  const goal = ctx.createRadialGradient(center - 4, center - 5, 1, center, center, 13);
+  goal.addColorStop(0, "#fff6d5");
+  goal.addColorStop(0.5, "#d8b260");
+  goal.addColorStop(1, "#765128");
+  ctx.beginPath();
+  ctx.arc(center, center, 10, 0, Math.PI * 2);
+  ctx.fillStyle = goal;
+  ctx.fill();
 
   gameState.players.forEach((player, playerIndex) => {
     const color = playerColors[player.colorIndex];
@@ -325,18 +443,18 @@ function drawLudoBoard() {
         y = position.y;
       }
       const movable = playerIndex === gameState.turn && (gameState.movable || []).includes(tokenIndex);
-      ctx.beginPath();
-      ctx.arc(x, y, movable ? 19 : 15, 0, Math.PI * 2);
-      ctx.fillStyle = color.fill;
-      ctx.fill();
-      ctx.strokeStyle = movable ? "#102a2a" : "#ffffff";
-      ctx.lineWidth = movable ? 4 : 3;
-      ctx.stroke();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 12px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(tokenIndex + 1), x, y);
+      if (movable) {
+        ctx.save();
+        ctx.shadowColor = "rgba(255, 217, 115, 0.85)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f4ca67";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawRaisedPiece(ctx, x, y, movable ? 18 : 15, color, String(tokenIndex + 1));
       if (movable) {
         ludoTokenHits.push({ x, y, playerIndex, tokenIndex });
       }
@@ -518,63 +636,137 @@ function carromStrikerPosition(playerIndex) {
 function drawCarrom() {
   const ctx = carromContext;
   ctx.clearRect(0, 0, 640, 640);
-  ctx.fillStyle = "#b87943";
+  ctx.fillStyle = "#111d20";
   ctx.fillRect(0, 0, 640, 640);
-  ctx.fillStyle = "#f5dfbd";
-  ctx.fillRect(32, 32, 576, 576);
-  ctx.strokeStyle = "#7a4b2d";
-  ctx.lineWidth = 5;
-  ctx.strokeRect(70, 70, 500, 500);
+  const outerWood = ctx.createLinearGradient(18, 18, 622, 622);
+  outerWood.addColorStop(0, "#e1bc82");
+  outerWood.addColorStop(0.18, "#89552e");
+  outerWood.addColorStop(0.52, "#c18a51");
+  outerWood.addColorStop(0.78, "#744522");
+  outerWood.addColorStop(1, "#382418");
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.46)";
+  ctx.shadowBlur = 20;
+  ctx.shadowOffsetY = 9;
+  roundedRectPath(ctx, 18, 18, 604, 604, 28);
+  ctx.fillStyle = outerWood;
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = "rgba(255, 227, 181, 0.72)";
+  ctx.lineWidth = 2;
+  roundedRectPath(ctx, 28, 28, 584, 584, 20);
+  ctx.stroke();
+  const innerWood = ctx.createLinearGradient(34, 34, 606, 606);
+  innerWood.addColorStop(0, "#f2dfbd");
+  innerWood.addColorStop(1, "#b98757");
+  roundedRectPath(ctx, 34, 34, 572, 572, 16);
+  ctx.fillStyle = innerWood;
+  ctx.fill();
+  const rail = ctx.createLinearGradient(70, 70, 570, 570);
+  rail.addColorStop(0, "#eed19d");
+  rail.addColorStop(0.45, "#ae7541");
+  rail.addColorStop(1, "#68401f");
+  ctx.fillStyle = rail;
+  ctx.fillRect(70, 70, 500, 500);
+  ctx.strokeStyle = "rgba(255, 231, 189, 0.82)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(72, 72, 496, 496);
+  ctx.strokeStyle = "rgba(74, 43, 23, 0.78)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(79, 79, 482, 482);
+  const playSurface = ctx.createLinearGradient(83, 83, 557, 557);
+  playSurface.addColorStop(0, "#fff5e3");
+  playSurface.addColorStop(0.52, "#f2dfbf");
+  playSurface.addColorStop(1, "#e5c99e");
+  ctx.fillStyle = playSurface;
+  ctx.fillRect(83, 83, 474, 474);
+  const surfaceLight = ctx.createRadialGradient(320, 280, 20, 320, 320, 300);
+  surfaceLight.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+  surfaceLight.addColorStop(1, "rgba(105, 65, 34, 0.1)");
+  ctx.fillStyle = surfaceLight;
+  ctx.fillRect(83, 83, 474, 474);
+
   carromPockets.forEach(([x, y]) => {
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.62)";
+    ctx.shadowBlur = 9;
+    ctx.shadowOffsetY = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, carromPocketRadius + 6, 0, Math.PI * 2);
+    const rim = ctx.createRadialGradient(x - 6, y - 7, 2, x, y, carromPocketRadius + 6);
+    rim.addColorStop(0, "#f6d69d");
+    rim.addColorStop(0.55, "#a46d39");
+    rim.addColorStop(1, "#54351f");
+    ctx.fillStyle = rim;
+    ctx.fill();
+    ctx.restore();
     ctx.beginPath();
     ctx.arc(x, y, carromPocketRadius, 0, Math.PI * 2);
-    ctx.fillStyle = "#35271e";
+    const hole = ctx.createRadialGradient(x - 7, y - 8, 1, x, y, carromPocketRadius);
+    hole.addColorStop(0, "#4d382b");
+    hole.addColorStop(0.45, "#1c1816");
+    hole.addColorStop(1, "#080b0c");
+    ctx.fillStyle = hole;
     ctx.fill();
+    ctx.strokeStyle = "rgba(255, 226, 180, 0.74)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   });
   ctx.beginPath();
   ctx.arc(320, 320, 76, 0, Math.PI * 2);
-  ctx.strokeStyle = "#c79561";
+  ctx.strokeStyle = "rgba(160, 97, 49, 0.8)";
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(320, 320, 20, 0, Math.PI * 2);
+  ctx.strokeStyle = "rgba(157, 83, 48, 0.82)";
   ctx.stroke();
-  ctx.strokeStyle = "#a76b3d";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(132, 118);
-  ctx.lineTo(508, 118);
-  ctx.moveTo(132, 522);
-  ctx.lineTo(508, 522);
-  ctx.stroke();
+  [118, 522].forEach((baseline, index) => {
+    ctx.strokeStyle = index === 0 ? "rgba(61, 100, 133, 0.78)" : "rgba(167, 87, 67, 0.82)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(132, baseline);
+    ctx.lineTo(508, baseline);
+    ctx.stroke();
+    [158, 482].forEach((mark) => {
+      ctx.beginPath();
+      ctx.arc(mark, baseline, 11, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 248, 231, 0.54)";
+      ctx.fill();
+      ctx.strokeStyle = index === 0 ? "#426b89" : "#a75543";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(145, baseline - (index === 0 ? 8 : -8));
+    ctx.lineTo(132, baseline);
+    ctx.lineTo(145, baseline + (index === 0 ? 8 : -8));
+    ctx.strokeStyle = index === 0 ? "#426b89" : "#a75543";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
 
   gameState.discs.forEach((disc) => {
     if (disc.pocketed) {
       return;
     }
-    ctx.beginPath();
-    ctx.arc(disc.x, disc.y, disc.radius, 0, Math.PI * 2);
-    ctx.fillStyle = disc.owner < 0 ? "#cb3448" : (disc.owner === 0 ? "#292d36" : "#f7f0e2");
-    ctx.fill();
-    ctx.strokeStyle = disc.owner === 1 ? "#9d8c74" : "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    const palette = disc.owner < 0
+      ? { pale: "#ffc5bf", fill: "#cc3448", dark: "#741b29" }
+      : disc.owner === 0
+        ? { pale: "#9298a0", fill: "#343943", dark: "#11151c" }
+        : { pale: "#fffefa", fill: "#e5dac7", dark: "#a18f75" };
+    drawRaisedPiece(ctx, disc.x, disc.y, disc.radius, palette);
     if (disc.owner < 0) {
       ctx.beginPath();
-      ctx.arc(disc.x, disc.y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#fff4d8";
+      ctx.arc(disc.x, disc.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff3d4";
       ctx.fill();
     }
   });
 
   if (!gameState.striker.pocketed) {
-    ctx.beginPath();
-    ctx.arc(gameState.striker.x, gameState.striker.y, gameState.striker.radius, 0, Math.PI * 2);
-    ctx.fillStyle = playerColors[gameState.current % playerColors.length].fill;
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    const strikerColor = playerColors[gameState.current % playerColors.length];
+    drawRaisedPiece(ctx, gameState.striker.x, gameState.striker.y, gameState.striker.radius, strikerColor);
     ctx.beginPath();
     ctx.arc(gameState.striker.x, gameState.striker.y, 6, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";
@@ -585,8 +777,8 @@ function drawCarrom() {
     ctx.beginPath();
     ctx.moveTo(gameState.striker.x, gameState.striker.y);
     ctx.lineTo(carromPointer.x, carromPointer.y);
-    ctx.strokeStyle = "#0e8b78";
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#137f70";
+    ctx.lineWidth = 3;
     ctx.setLineDash([8, 7]);
     ctx.stroke();
     ctx.setLineDash([]);
@@ -708,6 +900,8 @@ function shootCarrom(vx, vy) {
   gameState.striker.pocketed = false;
   gameState.shotInProgress = true;
   carromShotPoints = 0;
+  carromQueenPocketedThisShot = false;
+  carromOwnCoinPocketedThisShot = false;
   carromSettledFrames = 0;
   cancelAnimationFrame(carromAnimationFrame);
   carromAnimationFrame = requestAnimationFrame(animateCarrom);
@@ -727,9 +921,14 @@ function pocketCarromDisc(disc) {
   if (disc === gameState.striker) {
     return;
   }
+  if (disc.owner < 0) {
+    carromQueenPocketedThisShot = true;
+    return;
+  }
   if (disc.owner === gameState.current) {
-    gameState.scores[gameState.current] += disc.owner < 0 ? 3 : 1;
+    gameState.scores[gameState.current] += 1;
     carromShotPoints += 1;
+    carromOwnCoinPocketedThisShot = true;
   }
 }
 
@@ -824,10 +1023,24 @@ function animateCarrom() {
 
 function finishCarromShot() {
   gameState.shotInProgress = false;
-  if (gameState.striker.pocketed) {
+  const strikerFouled = gameState.striker.pocketed;
+  if (strikerFouled) {
     gameState.striker.pocketed = false;
     gameState.scores[gameState.current] = Math.max(0, gameState.scores[gameState.current] - 1);
     carromShotPoints = 0;
+  }
+  const queen = gameState.discs.find((disc) => disc.owner < 0);
+  if (carromQueenPocketedThisShot && queen) {
+    if (carromOwnCoinPocketedThisShot && !strikerFouled) {
+      gameState.scores[gameState.current] += 3;
+      carromShotPoints += 1;
+    } else {
+      queen.pocketed = false;
+      queen.x = 320;
+      queen.y = 320;
+      queen.vx = 0;
+      queen.vy = 0;
+    }
   }
   if (gameState.scores[gameState.current] >= 5
     || gameState.discs.every((disc) => disc.pocketed)) {
@@ -837,6 +1050,8 @@ function finishCarromShot() {
   } else if (!carromShotPoints) {
     gameState.current = (gameState.current + 1) % gameState.players.length;
   }
+  carromQueenPocketedThisShot = false;
+  carromOwnCoinPocketedThisShot = false;
   gameState.striker = { ...carromStrikerPosition(gameState.current), vx: 0, vy: 0, radius: 17, pocketed: false };
   renderCarrom();
   publishRoomState();
