@@ -1433,6 +1433,62 @@ textarea:focus-visible {
   font: inherit;
 }
 
+.device-catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.device-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.device-category-filter {
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.device-category-filter:hover,
+.device-category-filter.is-active {
+  border-color: var(--teal);
+  background: var(--mint);
+  color: var(--teal-dark);
+}
+
+.device-sort {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.device-sort select {
+  min-height: 38px;
+  padding: 6px 30px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+
 .device-admin-lock {
   min-height: 36px;
   padding: 7px 10px;
@@ -1448,22 +1504,33 @@ textarea:focus-visible {
 
 .device-listings-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 265px));
+  justify-content: center;
+  gap: 20px;
 }
 
 .device-listing-card {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--white);
-  box-shadow: 0 10px 40px rgba(16, 42, 42, 0.045);
+  box-shadow: 0 8px 28px rgba(16, 42, 42, 0.055);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.device-listing-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(16, 42, 42, 0.12);
 }
 
 .device-listing-media {
+  position: relative;
   display: grid;
-  height: 190px;
+  aspect-ratio: 4 / 3;
   place-items: center;
+  overflow: hidden;
   background: var(--mint);
   color: var(--teal);
 }
@@ -1473,16 +1540,27 @@ textarea:focus-visible {
 }
 
 .device-listing-media img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  transition: transform 220ms ease;
+}
+
+.device-listing-card:hover .device-listing-media img {
+  transform: scale(1.035);
 }
 
 .device-listing-media-link {
+  position: absolute;
+  inset: 0;
   display: grid;
   width: 100%;
   height: 100%;
-  place-items: center;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: stretch;
   color: inherit;
   text-decoration: none;
 }
@@ -1497,6 +1575,9 @@ textarea:focus-visible {
 }
 
 .device-listing-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 18px;
   border-top: 1px solid var(--line);
 }
@@ -1517,16 +1598,22 @@ textarea:focus-visible {
 }
 
 .device-listing-body h3 {
+  display: -webkit-box;
+  min-height: 2.6em;
+  overflow: hidden;
   margin: 0;
   font-family: var(--display);
-  font-size: 1.05rem;
+  font-size: 0.98rem;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .device-listing-price {
-  margin: 0 0 10px;
+  margin: 0 0 9px;
   color: var(--teal-dark);
   font-family: var(--display);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
   font-weight: 800;
 }
 
@@ -1534,6 +1621,15 @@ textarea:focus-visible {
   margin: 0;
   color: var(--muted);
   font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.device-listing-details:not(.device-listing-more) {
+  display: -webkit-box;
+  min-height: 2.5em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .device-listing-more summary {
@@ -1564,6 +1660,7 @@ textarea:focus-visible {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
 }
 
@@ -1577,7 +1674,16 @@ textarea:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.device-listing-contact {
+  flex: 1;
+  min-height: 40px;
+  gap: 7px;
+  padding-inline: 10px;
+  font-size: 0.78rem;
 }
 
 .device-remove-button {
@@ -2416,8 +2522,8 @@ a.contact-info-card:hover {
     grid-template-columns: 1fr;
   }
 
-  .device-listings-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .device-marketplace-layout:has(.device-post-form:not([hidden])) .device-listings-wrap {
+    grid-column: 1;
   }
 
   .process-grid {
@@ -2554,7 +2660,12 @@ a.contact-info-card:hover {
   }
 
   .device-listings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .device-catalog-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
   }
 
   .quote-builder {
@@ -2740,6 +2851,12 @@ a.contact-info-card:hover {
     flex-direction: column;
     justify-content: center;
     padding-block: 16px;
+  }
+}
+
+@media (max-width: 340px) {
+  .device-listings-grid {
+    grid-template-columns: 1fr;
   }
 }
 

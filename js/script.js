@@ -260,12 +260,15 @@ const deviceFeedback = document.querySelector("[data-device-feedback]");
 const deviceCount = document.querySelector("[data-device-count]");
 const deviceAdminLock = document.querySelector("[data-device-admin-lock]");
 const deviceSearch = document.querySelector("[data-device-search]");
+const deviceSort = document.querySelector("[data-device-sort]");
+const deviceFilterButtons = Array.from(document.querySelectorAll("[data-device-filter]"));
 const deviceMarketplace = document.querySelector("[data-device-marketplace]");
 const deviceEndpoint = deviceMarketplace ? deviceMarketplace.dataset.endpoint.trim() : "";
 const deviceStorageKey = "mahmudul-device-listings";
 const deviceAdminSessionKey = "mahmudul-device-admin";
 const deviceAdminPasswordHash = "6bbf7579d4e57665bc1812d508e33b2efcfd0c1d4d5f7bbb7b5f33055274e5a6";
 let deviceAdminUnlocked = false;
+let activeDeviceFilter = "all";
 
 function getDeviceListings() {
   if (deviceEndpoint) {
@@ -587,6 +590,7 @@ function createDeviceCard(listing) {
     const image = document.createElement("img");
     image.src = listing.image;
     image.alt = listing.title;
+    image.loading = "lazy";
     media.append(image);
   } else {
     const icon = document.createElement("i");
@@ -651,11 +655,11 @@ function createDeviceCard(listing) {
     listing.details || ""
   ].join("\n");
   const whatsapp = document.createElement("a");
-  whatsapp.className = "text-link";
+  whatsapp.className = "button button-small device-listing-contact";
   whatsapp.href = `https://wa.me/${listing.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
   whatsapp.target = "_blank";
   whatsapp.rel = "noopener";
-  whatsapp.append(document.createTextNode("WhatsApp "));
+  whatsapp.append(document.createTextNode("WhatsApp seller "));
   const whatsappIcon = document.createElement("i");
   whatsappIcon.className = "bi bi-whatsapp";
   whatsapp.append(whatsappIcon);
@@ -683,19 +687,29 @@ function renderDeviceListings() {
 
   const listings = getDeviceListings();
   const searchQuery = deviceSearch ? deviceSearch.value.trim().toLocaleLowerCase() : "";
-  const visibleListings = searchQuery
-    ? listings.filter((listing) => [
+  const filteredListings = listings.filter((listing) => {
+    const matchesSearch = !searchQuery || [
         listing.title,
         listing.type,
         listing.price,
         listing.condition,
         listing.details
-      ].some((value) => String(value || "").toLocaleLowerCase().includes(searchQuery)))
-    : listings;
+      ].some((value) => String(value || "").toLocaleLowerCase().includes(searchQuery));
+    const matchesType = activeDeviceFilter === "all"
+      || String(listing.type || "").toLocaleLowerCase() === activeDeviceFilter;
+    return matchesSearch && matchesType;
+  });
+  const visibleListings = filteredListings.slice();
+  const sortOrder = deviceSort ? deviceSort.value : "newest";
+  if (sortOrder === "price-low") {
+    visibleListings.sort((first, second) => Number(first.price) - Number(second.price));
+  } else if (sortOrder === "price-high") {
+    visibleListings.sort((first, second) => Number(second.price) - Number(first.price));
+  }
 
   deviceListings.replaceChildren();
   if (deviceCount) {
-    deviceCount.textContent = searchQuery
+    deviceCount.textContent = searchQuery || activeDeviceFilter !== "all"
       ? `${visibleListings.length} of ${listings.length} listings`
       : `${listings.length} ${listings.length === 1 ? "listing" : "listings"}`;
   }
@@ -706,7 +720,7 @@ function renderDeviceListings() {
     const icon = document.createElement("i");
     icon.className = "bi bi-phone";
     const text = document.createElement("p");
-    text.textContent = "No listings yet. Post the first device.";
+    text.textContent = "No products listed yet. Please check back soon.";
     empty.append(icon, text);
     deviceListings.append(empty);
     return;
@@ -718,7 +732,7 @@ function renderDeviceListings() {
     const icon = document.createElement("i");
     icon.className = "bi bi-search";
     const text = document.createElement("p");
-    text.textContent = "No listings match your search.";
+    text.textContent = "No products match your filters.";
     empty.append(icon, text);
     deviceListings.append(empty);
     return;
@@ -730,6 +744,22 @@ function renderDeviceListings() {
 if (deviceSearch) {
   deviceSearch.addEventListener("input", renderDeviceListings);
 }
+
+if (deviceSort) {
+  deviceSort.addEventListener("change", renderDeviceListings);
+}
+
+deviceFilterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    activeDeviceFilter = button.dataset.deviceFilter || "all";
+    deviceFilterButtons.forEach((filterButton) => {
+      const isActive = filterButton === button;
+      filterButton.classList.toggle("is-active", isActive);
+      filterButton.setAttribute("aria-pressed", String(isActive));
+    });
+    renderDeviceListings();
+  });
+});
 
 if (deviceListings) {
   deviceListings.addEventListener("click", (event) => {

@@ -57,8 +57,8 @@
       <div class="container">
         <div class="section-heading">
           <p class="eyebrow">Current listings</p>
-          <h2 class="section-title">Find your next <span>device.</span></h2>
-          <p class="section-lead">Listings are shared across devices. Select a product to see its full details and photos.</p>
+          <h2 class="section-title">Shop available <span>devices.</span></h2>
+          <p class="section-lead">Compare current phone and laptop listings, then contact the seller directly.</p>
         </div>
 
         <div class="device-marketplace-layout">
@@ -125,10 +125,25 @@
               <span class="visually-hidden">Search device listings</span>
               <input type="search" data-device-search placeholder="Search by phone, laptop, title, condition..." autocomplete="off">
             </label>
+            <div class="device-catalog-toolbar">
+              <div class="device-category-filters" role="group" aria-label="Filter by device type">
+                <button class="device-category-filter is-active" type="button" data-device-filter="all" aria-pressed="true">All devices</button>
+                <button class="device-category-filter" type="button" data-device-filter="phone" aria-pressed="false">Phones</button>
+                <button class="device-category-filter" type="button" data-device-filter="laptop" aria-pressed="false">Laptops</button>
+              </div>
+              <label class="device-sort">
+                <span>Sort by</span>
+                <select data-device-sort aria-label="Sort device listings">
+                  <option value="newest">Newest</option>
+                  <option value="price-low">Price: low to high</option>
+                  <option value="price-high">Price: high to low</option>
+                </select>
+              </label>
+            </div>
             <div class="device-listings-grid" data-device-listings>
               <div class="device-empty-state">
                 <i class="bi bi-phone"></i>
-                <p>No listings yet. Check back soon.</p>
+                <p>No products listed yet. Please check back soon.</p>
               </div>
             </div>
           </div>
