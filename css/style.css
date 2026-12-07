@@ -1498,6 +1498,7 @@ textarea:focus-visible {
 
 .device-listing-body {
   padding: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .device-listing-meta {
@@ -1522,7 +1523,7 @@ textarea:focus-visible {
 }
 
 .device-listing-price {
-  margin: 6px 0;
+  margin: 0 0 10px;
   color: var(--teal-dark);
   font-family: var(--display);
   font-size: 1.15rem;
@@ -1530,10 +1531,45 @@ textarea:focus-visible {
 }
 
 .device-listing-details {
-  min-height: 52px;
   margin: 0;
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+.device-listing-more summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.device-listing-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.device-listing-more summary::after {
+  flex: 0 0 auto;
+  color: var(--teal-dark);
+  content: "More";
+  font-weight: 700;
+}
+
+.device-listing-more[open] summary::after {
+  content: "Less";
+}
+
+.device-listing-more summary span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.device-listing-more p {
+  margin: 8px 0 0;
+  color: var(--muted);
 }
 
 .device-listing-actions {

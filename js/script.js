@@ -605,6 +605,11 @@ function createDeviceCard(listing) {
 
   const body = document.createElement("div");
   body.className = "device-listing-body";
+  const price = document.createElement("p");
+  price.className = "device-listing-price";
+  price.textContent = formatDevicePrice(listing.price);
+  body.append(price);
+
   const meta = document.createElement("div");
   meta.className = "device-listing-meta";
   const type = document.createElement("span");
@@ -618,12 +623,24 @@ function createDeviceCard(listing) {
   titleLink.href = listingUrl;
   titleLink.textContent = listing.title;
   title.replaceChildren(titleLink);
-  const price = document.createElement("p");
-  price.className = "device-listing-price";
-  price.textContent = formatDevicePrice(listing.price);
-  const details = document.createElement("p");
-  details.className = "device-listing-details";
-  details.textContent = listing.details || "Contact me for more details.";
+
+  const detailsText = listing.details || "Contact me for more details.";
+  let details;
+  if (listing.details && listing.details.length > 120) {
+    details = document.createElement("details");
+    details.className = "device-listing-details device-listing-more";
+    const preview = document.createElement("summary");
+    const previewText = document.createElement("span");
+    previewText.textContent = `${listing.details.slice(0, 120).trimEnd()}...`;
+    preview.append(previewText);
+    const fullDetails = document.createElement("p");
+    fullDetails.textContent = detailsText;
+    details.append(preview, fullDetails);
+  } else {
+    details = document.createElement("p");
+    details.className = "device-listing-details";
+    details.textContent = detailsText;
+  }
 
   const actions = document.createElement("div");
   actions.className = "device-listing-actions";
@@ -654,7 +671,7 @@ function createDeviceCard(listing) {
   if (deviceAdminUnlocked) {
     actions.append(removeButton);
   }
-  body.append(meta, title, price, details, actions);
+  body.append(meta, title, details, actions);
   card.append(media, body);
   return card;
 }
