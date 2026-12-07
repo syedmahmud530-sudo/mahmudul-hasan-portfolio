@@ -47,7 +47,7 @@ const ludoHomeLanes = [
   [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
   [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
 ];
-const carromPockets = [[58, 58], [582, 58], [58, 582], [582, 582]];
+const carromPockets = [[72, 72], [568, 72], [72, 568], [568, 568]];
 const carromPocketRadius = 27;
 const firebaseSdkVersion = "11.10.0";
 const ludoContext = gameElements.ludoCanvas.getContext("2d");
@@ -62,11 +62,13 @@ let activeRoomCode = "";
 let roomUnsubscribe = null;
 let matchmakingCleanupRoomCode = "";
 let ludoBotTimer = 0;
+let ludoPassTimer = 0;
 let carromAnimationFrame = 0;
 let carromSettledFrames = 0;
 let carromShotPoints = 0;
 let carromQueenPocketedThisShot = false;
 let carromOwnCoinPocketedThisShot = false;
+let carromOpponentCoinPocketedThisShot = false;
 let carromPointer = null;
 let carromPointerMode = "";
 let ludoTokenHits = [];
@@ -86,6 +88,7 @@ function setGameStatus(message) {
 
 function clearTimers() {
   window.clearTimeout(ludoBotTimer);
+  window.clearTimeout(ludoPassTimer);
   window.cancelAnimationFrame(carromAnimationFrame);
 }
 
@@ -164,8 +167,8 @@ function createCarromState(players) {
     coins.push({
       id: `coin-${index}`,
       owner: index % 2,
-      x: 320 + Math.cos(angle) * 28,
-      y: 320 + Math.sin(angle) * 28,
+      x: 320 + Math.cos(angle) * 44,
+      y: 320 + Math.sin(angle) * 44,
       vx: 0,
       vy: 0,
       pocketed: false,
@@ -199,6 +202,7 @@ function startLocalGame(mode) {
   carromSettledFrames = 0;
   carromQueenPocketedThisShot = false;
   carromOwnCoinPocketedThisShot = false;
+  carromOpponentCoinPocketedThisShot = false;
   carromPointer = null;
   carromPointerMode = "";
   gameState = selectedGame === "ludo"
@@ -379,8 +383,9 @@ function drawLudoBoard() {
   for (let index = 0; index < ludoTrack.length; index += 1) {
     const [column, row] = ludoTrack[index];
     const spot = ludoCellPosition(column, row);
-    const safeColor = playerColors[Math.floor(index / 13)];
-    drawLudoTile(ctx, spot, cellSize, safeLudoSpaces.has(index) ? safeColor.pale : "#fffdf8", "#c5c0b5");
+    const logicalSpace = (index + 1) % ludoTrack.length;
+    const safeColor = playerColors[Math.floor(logicalSpace / 13)];
+    drawLudoTile(ctx, spot, cellSize, safeLudoSpaces.has(logicalSpace) ? safeColor.pale : "#fffdf8", "#c5c0b5");
   }
 
   ludoHomeLanes.forEach((lane, playerIndex) => {
@@ -531,13 +536,18 @@ async function publishRoomState() {
   }
 }
 
-function nextLudoTurn(extraTurn) {
+function nextLudoTurn(extraTurn, message = "") {
+  window.clearTimeout(ludoPassTimer);
+  ludoPassTimer = 0;
   if (!extraTurn) {
     gameState.turn = (gameState.turn + 1) % gameState.players.length;
   }
   gameState.dice = 0;
   gameState.movable = [];
   renderLudo();
+  if (message) {
+    gameElements.gameHelp.textContent = message;
+  }
   publishRoomState();
   scheduleLudoBot();
 }
@@ -549,6 +559,74 @@ function movableLudoTokens(player) {
     .map(({ index }) => index);
 }
 
+function ludoLandingSpace(playerIndex, step) {
+  return (playerIndex * 13 + step) % ludoTrack.length;
+}
+
+function ludoCaptureCount(playerIndex, landingSpace) {
+  return gameState.players.reduce((count, opponent, opponentIndex) => {
+    if (opponentIndex === playerIndex) {
+      return count;
+    }
+    return count + opponent.tokens.filter((step) =>
+      step >= 0 && step < 52 && ludoLandingSpace(opponentIndex, step) === landingSpace
+    ).length;
+  }, 0);
+}
+
+function ludoThreatCount(playerIndex, landingSpace) {
+  return gameState.players.reduce((count, opponent, opponentIndex) => {
+    if (opponentIndex === playerIndex) {
+      return count;
+    }
+    return count + opponent.tokens.filter((step) => {
+      if (step < 0 || step >= 52) {
+        return false;
+      }
+      const opponentSpace = ludoLandingSpace(opponentIndex, step);
+      const distance = (landingSpace - opponentSpace + 52) % 52;
+      return distance >= 1 && distance <= 6;
+    }).length;
+  }, 0);
+}
+
+function chooseLudoBotToken() {
+  const playerIndex = gameState.turn;
+  const player = gameState.players[playerIndex];
+  const die = gameState.dice;
+  let bestToken = gameState.movable[0];
+  let bestScore = -Infinity;
+
+  gameState.movable.forEach((tokenIndex) => {
+    const currentStep = player.tokens[tokenIndex];
+    const nextStep = currentStep < 0 ? 0 : currentStep + die;
+    let score = currentStep < 0
+      ? (player.tokens.some((step) => step >= 0 && step < 57) ? 18 : 54)
+      : nextStep * 3;
+
+    if (nextStep === 57) {
+      score += 5000;
+    } else if (nextStep >= 52) {
+      score += 180 + (nextStep - 52) * 12;
+    } else {
+      const landingSpace = ludoLandingSpace(playerIndex, nextStep);
+      if (safeLudoSpaces.has(landingSpace)) {
+        score += 35;
+      } else {
+        score += ludoCaptureCount(playerIndex, landingSpace) * 200;
+        score -= ludoThreatCount(playerIndex, landingSpace) * 65;
+      }
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestToken = tokenIndex;
+    }
+  });
+
+  return bestToken;
+}
+
 function rollLudoDice() {
   if (!gameState || gameState.winner >= 0 || gameState.dice || !isCurrentPlayersTurn()) {
     return;
@@ -558,14 +636,17 @@ function rollLudoDice() {
   renderLudo();
   publishRoomState();
   if (!gameState.movable.length) {
-    gameElements.gameHelp.textContent = "No token can move. The next player is up.";
-    window.setTimeout(() => nextLudoTurn(gameState.dice === 6), 850);
+    const rolledValue = gameState.dice;
+    gameElements.gameHelp.textContent = `No legal move with a ${rolledValue}. Turn passes.`;
+    ludoPassTimer = window.setTimeout(() => {
+      ludoPassTimer = 0;
+      nextLudoTurn(rolledValue === 6);
+    }, 850);
     return;
   }
   if (gameState.players[gameState.turn].bot) {
     ludoBotTimer = window.setTimeout(() => {
-      const token = gameState.movable[Math.floor(Math.random() * gameState.movable.length)];
-      moveLudoToken(token);
+      moveLudoToken(chooseLudoBotToken());
     }, 750);
   }
 }
@@ -574,19 +655,25 @@ function moveLudoToken(tokenIndex) {
   if (!gameState || !gameState.movable.includes(tokenIndex) || !isCurrentPlayersTurn()) {
     return;
   }
+  const rolledValue = gameState.dice;
+  if (!Number.isInteger(rolledValue) || rolledValue < 1 || rolledValue > 6) {
+    return;
+  }
   const playerIndex = gameState.turn;
   const player = gameState.players[playerIndex];
   const previousStep = player.tokens[tokenIndex];
-  player.tokens[tokenIndex] = previousStep < 0 ? 0 : previousStep + gameState.dice;
+  player.tokens[tokenIndex] = previousStep < 0 ? 0 : previousStep + rolledValue;
+  let capturedTokens = 0;
   if (player.tokens[tokenIndex] < 52) {
-    const landingSpace = (playerIndex * 13 + player.tokens[tokenIndex]) % 52;
+    const landingSpace = ludoLandingSpace(playerIndex, player.tokens[tokenIndex]);
     if (!safeLudoSpaces.has(landingSpace)) {
       gameState.players.forEach((opponent, opponentIndex) => {
         if (opponentIndex === playerIndex) {
           return;
         }
         opponent.tokens = opponent.tokens.map((step) => {
-          if (step >= 0 && step < 52 && (opponentIndex * 13 + step) % 52 === landingSpace) {
+          if (step >= 0 && step < 52 && ludoLandingSpace(opponentIndex, step) === landingSpace) {
+            capturedTokens += 1;
             return -1;
           }
           return step;
@@ -595,16 +682,22 @@ function moveLudoToken(tokenIndex) {
     }
   }
   const won = player.tokens.every((step) => step === 57);
-  const rolledSix = gameState.dice === 6;
+  const rolledSix = rolledValue === 6;
   if (won) {
     gameState.winner = playerIndex;
-  }
-  renderLudo();
-  if (won) {
+    gameState.dice = 0;
+    gameState.movable = [];
+    renderLudo();
     publishRoomState();
     return;
   }
-  nextLudoTurn(rolledSix);
+  const moveMessage = previousStep < 0
+    ? `Token ${tokenIndex + 1} entered the track.`
+    : `Token ${tokenIndex + 1} moved exactly ${rolledValue} space${rolledValue === 1 ? "" : "s"}.`;
+  const turnMessage = capturedTokens
+    ? `Captured ${capturedTokens} token${capturedTokens === 1 ? "" : "s"} — bonus turn.`
+    : rolledSix ? "Six! Roll again." : "Turn passed.";
+  nextLudoTurn(rolledSix || capturedTokens > 0, `${moveMessage} ${turnMessage}`);
 }
 
 function scheduleLudoBot() {
@@ -929,25 +1022,36 @@ function pocketCarromDisc(disc) {
     gameState.scores[gameState.current] += 1;
     carromShotPoints += 1;
     carromOwnCoinPocketedThisShot = true;
+  } else {
+    carromOpponentCoinPocketedThisShot = true;
   }
 }
 
-function isCarromPocketApproach(disc, [pocketX, pocketY]) {
-  const dx = pocketX - disc.x;
-  const dy = pocketY - disc.y;
-  const speed = Math.hypot(disc.vx, disc.vy);
-  const reach = carromPocketRadius + disc.radius + 30;
-  if (!speed || Math.abs(dx) > reach || Math.abs(dy) > reach) {
-    return false;
-  }
-  const progress = dx * disc.vx + dy * disc.vy;
-  const distanceFromPath = Math.abs(dx * disc.vy - dy * disc.vx) / speed;
-  return progress > 0 && distanceFromPath <= carromPocketRadius + disc.radius + 2;
+function distanceToSegment(pointX, pointY, startX, startY, endX, endY) {
+  const deltaX = endX - startX;
+  const deltaY = endY - startY;
+  const lengthSquared = deltaX * deltaX + deltaY * deltaY;
+  const projection = lengthSquared
+    ? Math.max(0, Math.min(1, ((pointX - startX) * deltaX + (pointY - startY) * deltaY) / lengthSquared))
+    : 0;
+  return Math.hypot(
+    pointX - (startX + projection * deltaX),
+    pointY - (startY + projection * deltaY)
+  );
+}
+
+function crossesCarromPocket(disc, startX, startY) {
+  return carromPockets.some(([pocketX, pocketY]) =>
+    distanceToSegment(pocketX, pocketY, startX, startY, disc.x, disc.y)
+      <= carromPocketRadius + disc.radius + 2
+  );
 }
 
 function updateCarromPhysics() {
   const discs = allCarromDiscs();
   discs.forEach((disc) => {
+    const previousX = disc.x;
+    const previousY = disc.y;
     disc.x += disc.vx;
     disc.y += disc.vy;
     disc.vx *= 0.986;
@@ -956,20 +1060,17 @@ function updateCarromPhysics() {
       disc.vx = 0;
       disc.vy = 0;
     }
-    const pocketed = carromPockets.some(([x, y]) =>
-      Math.hypot(disc.x - x, disc.y - y) <= carromPocketRadius + disc.radius + 2);
-    if (pocketed) {
+    if (crossesCarromPocket(disc, previousX, previousY)) {
       pocketCarromDisc(disc);
       return;
     }
     const min = 83 + disc.radius;
     const max = 557 - disc.radius;
-    const pocketApproach = carromPockets.some((pocket) => isCarromPocketApproach(disc, pocket));
-    if ((disc.x < min || disc.x > max) && !pocketApproach) {
+    if (disc.x < min || disc.x > max) {
       disc.x = Math.min(max, Math.max(min, disc.x));
       disc.vx *= -0.82;
     }
-    if ((disc.y < min || disc.y > max) && !pocketApproach) {
+    if (disc.y < min || disc.y > max) {
       disc.y = Math.min(max, Math.max(min, disc.y));
       disc.vy *= -0.82;
     }
@@ -1024,16 +1125,21 @@ function animateCarrom() {
 function finishCarromShot() {
   gameState.shotInProgress = false;
   const strikerFouled = gameState.striker.pocketed;
+  const queenPocketed = carromQueenPocketedThisShot;
+  const ownCoinPocketed = carromOwnCoinPocketedThisShot;
+  const opponentCoinPocketed = carromOpponentCoinPocketedThisShot;
+  let queenCovered = false;
   if (strikerFouled) {
     gameState.striker.pocketed = false;
     gameState.scores[gameState.current] = Math.max(0, gameState.scores[gameState.current] - 1);
     carromShotPoints = 0;
   }
   const queen = gameState.discs.find((disc) => disc.owner < 0);
-  if (carromQueenPocketedThisShot && queen) {
-    if (carromOwnCoinPocketedThisShot && !strikerFouled) {
+  if (queenPocketed && queen) {
+    if (ownCoinPocketed && !strikerFouled) {
       gameState.scores[gameState.current] += 3;
       carromShotPoints += 1;
+      queenCovered = true;
     } else {
       queen.pocketed = false;
       queen.x = 320;
@@ -1052,8 +1158,22 @@ function finishCarromShot() {
   }
   carromQueenPocketedThisShot = false;
   carromOwnCoinPocketedThisShot = false;
+  carromOpponentCoinPocketedThisShot = false;
   gameState.striker = { ...carromStrikerPosition(gameState.current), vx: 0, vy: 0, radius: 17, pocketed: false };
   renderCarrom();
+  if (gameState.winner < 0) {
+    gameElements.carromHelp.textContent = strikerFouled
+      ? "Foul: striker pocketed. One point deducted."
+      : queenCovered
+        ? "Queen covered! Three bonus points awarded."
+        : queenPocketed
+          ? "Queen returned to center. Cover it with your color in the same shot."
+          : ownCoinPocketed
+            ? "Your coin is pocketed. You keep the turn."
+            : opponentCoinPocketed
+              ? "Opponent coin pocketed. The turn passes."
+              : "No coin pocketed. The turn passes.";
+  }
   publishRoomState();
   scheduleCarromBot();
 }
