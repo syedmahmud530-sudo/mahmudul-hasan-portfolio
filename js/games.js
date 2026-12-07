@@ -265,7 +265,7 @@ function drawLudoBoard() {
     ctx.strokeStyle = "#cbd8d0";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(spot.x - cellSize / 2, spot.y - cellSize / 2, cellSize, cellSize);
-  });
+  }
 
   ludoHomeLanes.forEach((lane, playerIndex) => {
     lane.forEach(([column, row]) => {
