@@ -261,7 +261,10 @@ const deviceCount = document.querySelector("[data-device-count]");
 const deviceAdminLock = document.querySelector("[data-device-admin-lock]");
 const deviceSearch = document.querySelector("[data-device-search]");
 const deviceSort = document.querySelector("[data-device-sort]");
-const deviceFilterButtons = Array.from(document.querySelectorAll("[data-device-filter]"));
+const deviceFilterGroup = document.querySelector("[data-device-filter-group]");
+const deviceTypeSelect = document.querySelector("#device-type");
+const customCategoryRow = document.querySelector("[data-product-category-custom-row]");
+const customCategoryInput = document.querySelector("[data-product-category-custom]");
 const deviceMarketplace = document.querySelector("[data-device-marketplace]");
 const deviceEndpoint = deviceMarketplace ? deviceMarketplace.dataset.endpoint.trim() : "";
 const deviceStorageKey = "mahmudul-device-listings";
@@ -311,7 +314,7 @@ async function unlockDeviceAdmin() {
     return;
   }
 
-  const password = window.prompt("Enter the device listing admin password:");
+  const password = window.prompt("Enter the product listing admin password:");
   if (password === null) {
     return;
   }
@@ -362,12 +365,52 @@ if (deviceAdminLock) {
   });
 }
 
+if (deviceTypeSelect && customCategoryRow && customCategoryInput && devicePostForm) {
+  const updateCustomCategoryVisibility = () => {
+    const needsCustomCategory = deviceTypeSelect.value === "Other";
+    customCategoryRow.hidden = !needsCustomCategory;
+    customCategoryInput.required = needsCustomCategory;
+    if (!needsCustomCategory) {
+      customCategoryInput.value = "";
+    }
+  };
+  deviceTypeSelect.addEventListener("change", updateCustomCategoryVisibility);
+  devicePostForm.addEventListener("reset", () => {
+    window.setTimeout(updateCustomCategoryVisibility, 0);
+  });
+  updateCustomCategoryVisibility();
+}
+
 function formatDevicePrice(price) {
   return new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
     maximumFractionDigits: 0
   }).format(Number(price));
+}
+
+function getProductCategory(listing) {
+  return String(listing.type || "Other").trim() || "Other";
+}
+
+function getProductIcon(category) {
+  const normalizedCategory = category.toLocaleLowerCase();
+  if (normalizedCategory === "phone") {
+    return "bi bi-phone";
+  }
+  if (normalizedCategory === "laptop") {
+    return "bi bi-laptop";
+  }
+  if (normalizedCategory.includes("cosmetic") || normalizedCategory.includes("beauty")) {
+    return "bi bi-stars";
+  }
+  if (normalizedCategory.includes("accessor")) {
+    return "bi bi-headphones";
+  }
+  if (normalizedCategory.includes("home")) {
+    return "bi bi-house";
+  }
+  return "bi bi-bag";
 }
 
 function getListingImages(listing) {
@@ -428,12 +471,13 @@ async function loadListingDetailPage() {
   }
 
   const title = listing.title;
-  const description = `${title} - ${listing.condition} ${listing.type} for ${formatDevicePrice(listing.price)}. ${listing.details || "Contact Syed Mahmud for availability."}`;
-  document.title = `${title} | Phone & Laptop Listing | Syed Mahmud`;
+  const category = getProductCategory(listing);
+  const description = `${title} - ${listing.condition} ${category} for ${formatDevicePrice(listing.price)}. ${listing.details || "Contact Syed Mahmud for availability."}`;
+  document.title = `${title} | Product Listing | Syed Mahmud`;
   document.querySelector("[data-listing-breadcrumb]").textContent = title;
   document.querySelector("[data-listing-title]").textContent = title;
   document.querySelector("[data-listing-meta]").textContent =
-    `${listing.type} | ${listing.condition}`;
+    `${category} | ${listing.condition}`;
   document.querySelector("[data-listing-price]").textContent =
     formatDevicePrice(listing.price);
   document.querySelector("[data-listing-details]").textContent =
@@ -441,6 +485,7 @@ async function loadListingDetailPage() {
 
   const whatsappMessage = [
     `Hello Syed, I am interested in ${title}.`,
+    `Category: ${category}.`,
     `Price: ${formatDevicePrice(listing.price)}.`,
     `Condition: ${listing.condition}.`,
     listing.details || ""
@@ -483,7 +528,7 @@ async function loadListingDetailPage() {
     media.append(gallery);
   } else {
     const icon = document.createElement("i");
-    icon.className = listing.type === "Laptop" ? "bi bi-laptop" : "bi bi-phone";
+    icon.className = getProductIcon(category);
     icon.setAttribute("aria-hidden", "true");
     media.append(icon);
   }
@@ -582,6 +627,7 @@ async function loadSharedDeviceListings() {
 function createDeviceCard(listing) {
   const card = document.createElement("article");
   card.className = "device-listing-card";
+  const category = getProductCategory(listing);
 
   const media = document.createElement("div");
   media.className = "device-listing-media";
@@ -594,7 +640,7 @@ function createDeviceCard(listing) {
     media.append(image);
   } else {
     const icon = document.createElement("i");
-    icon.className = listing.type === "Laptop" ? "bi bi-laptop" : "bi bi-phone";
+    icon.className = getProductIcon(category);
     icon.setAttribute("aria-hidden", "true");
     media.append(icon);
   }
@@ -617,7 +663,7 @@ function createDeviceCard(listing) {
   const meta = document.createElement("div");
   meta.className = "device-listing-meta";
   const type = document.createElement("span");
-  type.textContent = listing.type;
+  type.textContent = category;
   const condition = document.createElement("span");
   condition.textContent = listing.condition;
   meta.append(type, condition);
@@ -650,6 +696,7 @@ function createDeviceCard(listing) {
   actions.className = "device-listing-actions";
   const message = [
     `Hello Syed, I am interested in ${listing.title}.`,
+    `Category: ${category}.`,
     `Price: ${formatDevicePrice(listing.price)}.`,
     `Condition: ${listing.condition}.`,
     listing.details || ""
@@ -686,6 +733,7 @@ function renderDeviceListings() {
   }
 
   const listings = getDeviceListings();
+  renderDeviceFilters(listings);
   const searchQuery = deviceSearch ? deviceSearch.value.trim().toLocaleLowerCase() : "";
   const filteredListings = listings.filter((listing) => {
     const matchesSearch = !searchQuery || [
@@ -696,7 +744,7 @@ function renderDeviceListings() {
         listing.details
       ].some((value) => String(value || "").toLocaleLowerCase().includes(searchQuery));
     const matchesType = activeDeviceFilter === "all"
-      || String(listing.type || "").toLocaleLowerCase() === activeDeviceFilter;
+      || getProductCategory(listing).toLocaleLowerCase() === activeDeviceFilter;
     return matchesSearch && matchesType;
   });
   const visibleListings = filteredListings.slice();
@@ -718,7 +766,7 @@ function renderDeviceListings() {
     const empty = document.createElement("div");
     empty.className = "device-empty-state";
     const icon = document.createElement("i");
-    icon.className = "bi bi-phone";
+    icon.className = "bi bi-bag";
     const text = document.createElement("p");
     text.textContent = "No products listed yet. Please check back soon.";
     empty.append(icon, text);
@@ -741,6 +789,49 @@ function renderDeviceListings() {
   visibleListings.forEach((listing) => deviceListings.append(createDeviceCard(listing)));
 }
 
+function renderDeviceFilters(listings) {
+  if (!deviceFilterGroup) {
+    return;
+  }
+
+  const categories = [];
+  const categoryKeys = new Set();
+  listings.forEach((listing) => {
+    const category = getProductCategory(listing);
+    const key = category.toLocaleLowerCase();
+    if (!categoryKeys.has(key)) {
+      categories.push(category);
+      categoryKeys.add(key);
+    }
+  });
+
+  if (activeDeviceFilter !== "all" && !categoryKeys.has(activeDeviceFilter)) {
+    activeDeviceFilter = "all";
+  }
+
+  const createFilterButton = (value, label) => {
+    const button = document.createElement("button");
+    const isActive = activeDeviceFilter === value;
+    button.className = `device-category-filter${isActive ? " is-active" : ""}`;
+    button.type = "button";
+    button.dataset.deviceFilter = value;
+    button.setAttribute("aria-pressed", String(isActive));
+    button.textContent = label;
+    return button;
+  };
+
+  deviceFilterGroup.replaceChildren(createFilterButton("all", "All products"));
+  categories.forEach((category) => {
+    const normalizedCategory = category.toLocaleLowerCase();
+    const label = normalizedCategory === "phone"
+      ? "Phones"
+      : normalizedCategory === "laptop"
+        ? "Laptops"
+        : category;
+    deviceFilterGroup.append(createFilterButton(normalizedCategory, label));
+  });
+}
+
 if (deviceSearch) {
   deviceSearch.addEventListener("input", renderDeviceListings);
 }
@@ -749,17 +840,16 @@ if (deviceSort) {
   deviceSort.addEventListener("change", renderDeviceListings);
 }
 
-deviceFilterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    activeDeviceFilter = button.dataset.deviceFilter || "all";
-    deviceFilterButtons.forEach((filterButton) => {
-      const isActive = filterButton === button;
-      filterButton.classList.toggle("is-active", isActive);
-      filterButton.setAttribute("aria-pressed", String(isActive));
-    });
+if (deviceFilterGroup) {
+  deviceFilterGroup.addEventListener("click", (event) => {
+    const filterButton = event.target.closest("[data-device-filter]");
+    if (!filterButton) {
+      return;
+    }
+    activeDeviceFilter = filterButton.dataset.deviceFilter || "all";
     renderDeviceListings();
   });
-});
+}
 
 if (deviceListings) {
   deviceListings.addEventListener("click", (event) => {
@@ -840,10 +930,12 @@ if (devicePostForm) {
     const finishPost = (images) => {
       const image = JSON.stringify(images);
       const listings = getDeviceListings();
+      const selectedCategory = String(formData.get("type"));
+      const customCategory = String(formData.get("customType") || "").trim();
       const listing = {
         id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
         title: String(formData.get("title")).trim(),
-        type: String(formData.get("type")),
+        type: selectedCategory === "Other" ? customCategory : selectedCategory,
         price: String(formData.get("price")),
         condition: String(formData.get("condition")),
         details: String(formData.get("details")).trim(),

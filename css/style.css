@@ -2035,6 +2035,10 @@ a.contact-info-card:hover {
   margin-bottom: 17px;
 }
 
+.form-row[hidden] {
+  display: none;
+}
+
 .form-row label {
   font-size: 0.82rem;
   font-weight: 700;

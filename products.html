@@ -4,24 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phones &amp; Laptops for Sale | Syed Mahmud</title>
-  <meta name="description" content="Browse available phones and laptops for sale in Feni, Bangladesh. View photos, prices, and details, then contact the seller directly.">
+  <title>Products for Sale | Syed Mahmud</title>
+  <meta name="description" content="Browse products for sale in Feni, Bangladesh, including electronics, accessories, cosmetics, and more. View prices and contact sellers directly.">
   <meta name="author" content="Syed Mahmud">
   <meta name="theme-color" content="#102a2a">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://syedmahmud.netlify.app/products.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Syed Mahmud">
-  <meta property="og:title" content="Phones &amp; Laptops for Sale | Syed Mahmud">
-  <meta property="og:description" content="Browse available phones and laptops for sale in Feni, Bangladesh.">
+  <meta property="og:title" content="Products for Sale | Syed Mahmud">
+  <meta property="og:description" content="Browse electronics, accessories, cosmetics, and more for sale in Feni, Bangladesh.">
   <meta property="og:url" content="https://syedmahmud.netlify.app/products.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <script src="js/theme.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=storefront-2">
-  <script src="js/script.js?v=storefront-2" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=marketplace-5">
+  <script src="js/script.js?v=marketplace-5" defer></script>
 </head>
 
 <body>
@@ -44,9 +44,9 @@
   <main>
     <section class="page-hero">
       <div class="container page-hero-inner">
-        <p class="eyebrow">Buy or sell a device</p>
-        <h1>Phones and laptops, <span>all in one place.</span></h1>
-        <p>Browse current listings, compare details, and contact the seller directly.</p>
+        <p class="eyebrow">Shop local products</p>
+        <h1>Find something <span>you’ll love.</span></h1>
+        <p>Explore electronics, accessories, cosmetics, and more from local listings.</p>
         <div class="breadcrumbs"><a href="index.html">Home</a><i class="bi bi-chevron-right"></i><span>Products</span></div>
       </div>
     </section>
@@ -57,27 +57,38 @@
       <div class="container">
         <div class="section-heading">
           <p class="eyebrow">Current listings</p>
-          <h2 class="section-title">Shop available <span>devices.</span></h2>
-          <p class="section-lead">Compare current phone and laptop listings, then contact the seller directly.</p>
+          <h2 class="section-title">Browse the <span>marketplace.</span></h2>
+          <p class="section-lead">Discover products across categories, compare prices, and message sellers directly.</p>
         </div>
 
         <div class="device-marketplace-layout">
           <form class="form-card device-post-form" data-device-post-form hidden>
-            <p class="eyebrow">New listing</p>
-            <h2>Post your <span>device.</span></h2>
+            <p class="eyebrow">New product</p>
+            <h2>Post a <span>product.</span></h2>
             <p class="form-intro">Fields marked with * are required.</p>
 
             <div class="form-row">
-              <label for="device-title">Device title <span>*</span></label>
-              <input id="device-title" name="title" type="text" maxlength="80" placeholder="e.g. iPhone 13 or HP Pavilion" required>
+              <label for="device-title">Product name <span>*</span></label>
+              <input id="device-title" name="title" type="text" maxlength="80" placeholder="e.g. iPhone 13, headphones, or face cream" required>
             </div>
             <div class="form-row">
-              <label for="device-type">Device type <span>*</span></label>
+              <label for="device-type">Category <span>*</span></label>
               <select id="device-type" name="type" required>
-                <option value="">Choose a type</option>
+                <option value="">Choose a category</option>
                 <option value="Phone">Phone</option>
                 <option value="Laptop">Laptop</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Cosmetics">Cosmetics</option>
+                <option value="Health & beauty">Health &amp; beauty</option>
+                <option value="Clothing">Clothing</option>
+                <option value="Home & living">Home &amp; living</option>
+                <option value="Other">Other category</option>
               </select>
+            </div>
+            <div class="form-row" data-product-category-custom-row hidden>
+              <label for="product-custom-category">Category name <span>*</span></label>
+              <input id="product-custom-category" name="customType" type="text" maxlength="20" placeholder="e.g. Pet supplies" data-product-category-custom>
             </div>
             <div class="form-row">
               <label for="device-price">Price (BDT) <span>*</span></label>
@@ -86,21 +97,22 @@
             <div class="form-row">
               <label for="device-condition">Condition <span>*</span></label>
               <select id="device-condition" name="condition" required>
-                <option value="Used">Used</option>
+                <option value="">Choose a condition</option>
                 <option value="New">New</option>
+                <option value="Used">Used</option>
                 <option value="Refurbished">Refurbished</option>
               </select>
             </div>
             <div class="form-row">
-              <label for="device-details">Details</label>
-              <textarea id="device-details" name="details" rows="4" maxlength="500" placeholder="Storage, RAM, battery, color, warranty, or condition"></textarea>
+              <label for="device-details">Product details</label>
+              <textarea id="device-details" name="details" rows="4" maxlength="500" placeholder="Describe the product, size, features, expiry, or other useful details"></textarea>
             </div>
             <div class="form-row">
               <label for="device-phone">Contact phone <span>*</span></label>
               <input id="device-phone" name="phone" type="tel" maxlength="16" pattern="\+?[0-9]{7,15}" placeholder="+8801895282867" required>
             </div>
             <div class="form-row">
-              <label for="device-image">Device photos (up to 5)</label>
+              <label for="device-image">Product photos (up to 5)</label>
               <input id="device-image" name="image" type="file" accept="image/*" multiple>
             </div>
             <button class="button" type="submit">Post listing <i class="bi bi-plus-lg"></i></button>
@@ -111,7 +123,7 @@
             <div class="device-listings-heading">
               <div>
                 <p class="eyebrow">Available now</p>
-                <h3>Phone &amp; laptop listings</h3>
+                <h3>Products for sale</h3>
               </div>
               <div class="device-listings-tools">
                 <span class="device-listing-count" data-device-count>0 listings</span>
@@ -122,18 +134,16 @@
             </div>
             <label class="device-search">
               <i class="bi bi-search" aria-hidden="true"></i>
-              <span class="visually-hidden">Search device listings</span>
-              <input type="search" data-device-search placeholder="Search by phone, laptop, title, condition..." autocomplete="off">
+              <span class="visually-hidden">Search products</span>
+              <input type="search" data-device-search placeholder="Search products by name, category, or details..." autocomplete="off">
             </label>
             <div class="device-catalog-toolbar">
-              <div class="device-category-filters" role="group" aria-label="Filter by device type">
-                <button class="device-category-filter is-active" type="button" data-device-filter="all" aria-pressed="true">All devices</button>
-                <button class="device-category-filter" type="button" data-device-filter="phone" aria-pressed="false">Phones</button>
-                <button class="device-category-filter" type="button" data-device-filter="laptop" aria-pressed="false">Laptops</button>
+              <div class="device-category-filters" data-device-filter-group role="group" aria-label="Filter by product category">
+                <button class="device-category-filter is-active" type="button" data-device-filter="all" aria-pressed="true">All products</button>
               </div>
               <label class="device-sort">
                 <span>Sort by</span>
-                <select data-device-sort aria-label="Sort device listings">
+                <select data-device-sort aria-label="Sort products">
                   <option value="newest">Newest</option>
                   <option value="price-low">Price: low to high</option>
                   <option value="price-high">Price: high to low</option>
@@ -142,7 +152,7 @@
             </div>
             <div class="device-listings-grid" data-device-listings>
               <div class="device-empty-state">
-                <i class="bi bi-phone"></i>
+                <i class="bi bi-bag"></i>
                 <p>No products listed yet. Please check back soon.</p>
               </div>
             </div>
