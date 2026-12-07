@@ -239,7 +239,7 @@ if (quoteBuilder && quoteLink) {
     const selectedServices = formData.getAll("service");
     const timeline = formData.get("timeline");
     const brief = [
-      "Hello Mahmudul, I would like to discuss a website project.",
+      "Hello Syed, I would like to discuss a website project.",
       `Services: ${selectedServices.length ? selectedServices.join(", ") : "Please help me choose"}.`,
       `Preferred timeline: ${timeline}.`,
       "Could you share a custom quote?"
@@ -425,8 +425,8 @@ async function loadListingDetailPage() {
   }
 
   const title = listing.title;
-  const description = `${title} - ${listing.condition} ${listing.type} for ${formatDevicePrice(listing.price)}. ${listing.details || "Contact Mahmudul Hasan for availability."}`;
-  document.title = `${title} | Phone & Laptop Listing | Mahmudul Hasan`;
+  const description = `${title} - ${listing.condition} ${listing.type} for ${formatDevicePrice(listing.price)}. ${listing.details || "Contact Syed Mahmud for availability."}`;
+  document.title = `${title} | Phone & Laptop Listing | Syed Mahmud`;
   document.querySelector("[data-listing-breadcrumb]").textContent = title;
   document.querySelector("[data-listing-title]").textContent = title;
   document.querySelector("[data-listing-meta]").textContent =
@@ -437,7 +437,7 @@ async function loadListingDetailPage() {
     listing.details || "Contact me for more details.";
 
   const whatsappMessage = [
-    `Hello Mahmudul, I am interested in ${title}.`,
+    `Hello Syed, I am interested in ${title}.`,
     `Price: ${formatDevicePrice(listing.price)}.`,
     `Condition: ${listing.condition}.`,
     listing.details || ""
@@ -486,13 +486,15 @@ async function loadListingDetailPage() {
   }
 
   const metaDescription = document.querySelector('meta[name="description"]');
+  const robotsMeta = document.querySelector('meta[name="robots"]');
   const ogTitle = document.querySelector('meta[property="og:title"]');
   const ogDescription = document.querySelector('meta[property="og:description"]');
   const ogImage = document.querySelector('meta[property="og:image"]');
   if (metaDescription) metaDescription.content = description;
-  if (ogTitle) ogTitle.content = `${title} | Mahmudul Hasan`;
+  if (robotsMeta) robotsMeta.content = "index, follow, max-image-preview:large";
+  if (ogTitle) ogTitle.content = `${title} | Syed Mahmud`;
   if (ogDescription) ogDescription.content = description;
-  const canonicalUrl = new URL(`listing.html?id=${encodeURIComponent(listing.id)}`, window.location.href).href;
+  const canonicalUrl = `https://syedmahmud.netlify.app/listing.html?id=${encodeURIComponent(listing.id)}`;
   let canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement("link");
@@ -535,7 +537,7 @@ async function loadListingDetailPage() {
       availability: "https://schema.org/InStock",
       seller: {
         "@type": "Person",
-        name: "Mahmudul Hasan",
+        name: "Syed Mahmud",
         telephone: "+8801895282867"
       }
     }
@@ -626,7 +628,7 @@ function createDeviceCard(listing) {
   const actions = document.createElement("div");
   actions.className = "device-listing-actions";
   const message = [
-    `Hello Mahmudul, I am interested in ${listing.title}.`,
+    `Hello Syed, I am interested in ${listing.title}.`,
     `Price: ${formatDevicePrice(listing.price)}.`,
     `Condition: ${listing.condition}.`,
     listing.details || ""
