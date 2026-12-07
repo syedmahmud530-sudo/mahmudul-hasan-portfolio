@@ -49,7 +49,7 @@
         aria-controls="primary-navigation"><i class="bi bi-list"></i></button>
       <nav class="site-nav" id="primary-navigation" aria-label="Main navigation"><a class="nav-link"
           href="index.html">Home</a><a class="nav-link" href="about.html">About</a><a class="nav-link"
-          href="portfolio.html">Portfolio</a><a class="nav-link active" href="services.html"
+          href="portfolio.html">Portfolio</a><a class="nav-link" href="products.html">Products</a><a class="nav-link active" href="services.html"
           aria-current="page">Services</a><a class="nav-link" href="contact.html">Contact</a><a
           class="button button-small nav-cta" href="contact.html#contact-form">Let's talk <i
             class="bi bi-arrow-up-right"></i></a></nav>
@@ -134,92 +134,18 @@
     </section>
     <!-- DEVICE AND DIGITAL SERVICES END -->
 
-    <!-- LIVE DEVICE MARKETPLACE START -->
-    <section class="section section-white" id="device-marketplace"
-      data-device-marketplace
-      data-endpoint="https://script.google.com/macros/s/AKfycbw1CzelWblnfOSnxt9eJaLklVD4NNEQmYFNn6xahHVt_lsBY3-Y85sOZH27ybYZd4BEeQ/exec">
+    <!-- DEVICE LISTINGS LINK START -->
+    <section class="section section-white" id="device-marketplace">
       <div class="container">
         <div class="section-heading">
-          <p class="eyebrow">Buy or sell a device</p>
-          <h2 class="section-title">Phone &amp; laptop <span>live listings.</span></h2>
-          <p class="section-lead">Post an available device here and share it directly on WhatsApp. Listings are stored in the shared Google Sheet and are visible to visitors on every device.</p>
-        </div>
-
-        <div class="device-marketplace-layout">
-          <form class="form-card device-post-form" data-device-post-form hidden>
-            <p class="eyebrow">New listing</p>
-            <h2>Post your <span>device.</span></h2>
-            <p class="form-intro">Fields marked with * are required.</p>
-
-            <div class="form-row">
-              <label for="device-title">Device title <span>*</span></label>
-              <input id="device-title" name="title" type="text" maxlength="80" placeholder="e.g. iPhone 13 or HP Pavilion" required>
-            </div>
-            <div class="form-row">
-              <label for="device-type">Device type <span>*</span></label>
-              <select id="device-type" name="type" required>
-                <option value="">Choose a type</option>
-                <option value="Phone">Phone</option>
-                <option value="Laptop">Laptop</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="device-price">Price (BDT) <span>*</span></label>
-              <input id="device-price" name="price" type="number" min="1" max="10000000" inputmode="numeric" placeholder="e.g. 35000" required>
-            </div>
-            <div class="form-row">
-              <label for="device-condition">Condition <span>*</span></label>
-              <select id="device-condition" name="condition" required>
-                <option value="Used">Used</option>
-                <option value="New">New</option>
-                <option value="Refurbished">Refurbished</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="device-details">Details</label>
-              <textarea id="device-details" name="details" rows="4" maxlength="500" placeholder="Storage, RAM, battery, color, warranty, or condition"></textarea>
-            </div>
-            <div class="form-row">
-              <label for="device-phone">Contact phone <span>*</span></label>
-              <input id="device-phone" name="phone" type="tel" maxlength="16" pattern="\+?[0-9]{7,15}" placeholder="+8801895282867" required>
-            </div>
-            <div class="form-row">
-              <label for="device-image">Device photos (up to 5)</label>
-              <input id="device-image" name="image" type="file" accept="image/*" multiple>
-            </div>
-            <button class="button" type="submit">Post listing <i class="bi bi-plus-lg"></i></button>
-            <p class="form-feedback" data-device-feedback role="status" aria-live="polite"></p>
-          </form>
-
-          <div class="device-listings-wrap">
-            <div class="device-listings-heading">
-              <div>
-                <p class="eyebrow">Current listings</p>
-                <h3>Available devices</h3>
-              </div>
-              <div class="device-listings-tools">
-                <span class="device-listing-count" data-device-count>0 listings</span>
-                <button class="device-admin-lock" type="button" data-device-admin-lock>
-                  <i class="bi bi-lock"></i> Admin login
-                </button>
-              </div>
-            </div>
-            <label class="device-search">
-              <i class="bi bi-search" aria-hidden="true"></i>
-              <span class="visually-hidden">Search device listings</span>
-              <input type="search" data-device-search placeholder="Search by phone, laptop, title, condition..." autocomplete="off">
-            </label>
-            <div class="device-listings-grid" data-device-listings>
-              <div class="device-empty-state">
-                <i class="bi bi-phone"></i>
-                <p>No listings yet. Post the first device.</p>
-              </div>
-            </div>
-          </div>
+          <p class="eyebrow">Phones and laptops</p>
+          <h2 class="section-title">Looking for a <span>device?</span></h2>
+          <p class="section-lead">Browse available phones and laptops, view photos and prices, and contact the seller directly.</p>
+          <a class="button" href="products.html">Browse device listings <i class="bi bi-arrow-up-right"></i></a>
         </div>
       </div>
     </section>
-    <!-- LIVE DEVICE MARKETPLACE END -->
+    <!-- DEVICE LISTINGS LINK END -->
 
     <!-- PROJECT BRIEF BUILDER START -->
     <section class="section section-paper">

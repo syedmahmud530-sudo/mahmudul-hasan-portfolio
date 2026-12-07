@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phones &amp; Laptops for Sale | Syed Mahmud</title>
+  <meta name="description" content="Browse available phones and laptops for sale in Feni, Bangladesh. View photos, prices, and details, then contact the seller directly.">
+  <meta name="author" content="Syed Mahmud">
+  <meta name="theme-color" content="#102a2a">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://syedmahmud.netlify.app/products.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Syed Mahmud">
+  <meta property="og:title" content="Phones &amp; Laptops for Sale | Syed Mahmud">
+  <meta property="og:description" content="Browse available phones and laptops for sale in Feni, Bangladesh.">
+  <meta property="og:url" content="https://syedmahmud.netlify.app/products.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Syed Mahmud home"><span class="brand-mark">S</span><span>Syed Mahmud<span class="brand-dot">.</span></span></a>
+      <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation"><i class="bi bi-list"></i></button>
+      <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="portfolio.html">Portfolio</a>
+        <a class="nav-link active" href="products.html" aria-current="page">Products</a>
+        <a class="nav-link" href="services.html">Services</a>
+        <a class="nav-link" href="contact.html">Contact</a>
+        <a class="button button-small nav-cta" href="contact.html#contact-form">Let's talk <i class="bi bi-arrow-up-right"></i></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container page-hero-inner">
+        <p class="eyebrow">Buy or sell a device</p>
+        <h1>Phones and laptops, <span>all in one place.</span></h1>
+        <p>Browse current listings, compare details, and contact the seller directly.</p>
+        <div class="breadcrumbs"><a href="index.html">Home</a><i class="bi bi-chevron-right"></i><span>Products</span></div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="device-marketplace"
+      data-device-marketplace
+      data-endpoint="https://script.google.com/macros/s/AKfycbw1CzelWblnfOSnxt9eJaLklVD4NNEQmYFNn6xahHVt_lsBY3-Y85sOZH27ybYZd4BEeQ/exec">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Current listings</p>
+          <h2 class="section-title">Find your next <span>device.</span></h2>
+          <p class="section-lead">Listings are shared across devices. Select a product to see its full details and photos.</p>
+        </div>
+
+        <div class="device-marketplace-layout">
+          <form class="form-card device-post-form" data-device-post-form hidden>
+            <p class="eyebrow">New listing</p>
+            <h2>Post your <span>device.</span></h2>
+            <p class="form-intro">Fields marked with * are required.</p>
+
+            <div class="form-row">
+              <label for="device-title">Device title <span>*</span></label>
+              <input id="device-title" name="title" type="text" maxlength="80" placeholder="e.g. iPhone 13 or HP Pavilion" required>
+            </div>
+            <div class="form-row">
+              <label for="device-type">Device type <span>*</span></label>
+              <select id="device-type" name="type" required>
+                <option value="">Choose a type</option>
+                <option value="Phone">Phone</option>
+                <option value="Laptop">Laptop</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="device-price">Price (BDT) <span>*</span></label>
+              <input id="device-price" name="price" type="number" min="1" max="10000000" inputmode="numeric" placeholder="e.g. 35000" required>
+            </div>
+            <div class="form-row">
+              <label for="device-condition">Condition <span>*</span></label>
+              <select id="device-condition" name="condition" required>
+                <option value="Used">Used</option>
+                <option value="New">New</option>
+                <option value="Refurbished">Refurbished</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="device-details">Details</label>
+              <textarea id="device-details" name="details" rows="4" maxlength="500" placeholder="Storage, RAM, battery, color, warranty, or condition"></textarea>
+            </div>
+            <div class="form-row">
+              <label for="device-phone">Contact phone <span>*</span></label>
+              <input id="device-phone" name="phone" type="tel" maxlength="16" pattern="\+?[0-9]{7,15}" placeholder="+8801895282867" required>
+            </div>
+            <div class="form-row">
+              <label for="device-image">Device photos (up to 5)</label>
+              <input id="device-image" name="image" type="file" accept="image/*" multiple>
+            </div>
+            <button class="button" type="submit">Post listing <i class="bi bi-plus-lg"></i></button>
+            <p class="form-feedback" data-device-feedback role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="device-listings-wrap">
+            <div class="device-listings-heading">
+              <div>
+                <p class="eyebrow">Available now</p>
+                <h3>Phone &amp; laptop listings</h3>
+              </div>
+              <div class="device-listings-tools">
+                <span class="device-listing-count" data-device-count>0 listings</span>
+                <button class="device-admin-lock" type="button" data-device-admin-lock>
+                  <i class="bi bi-lock"></i> Admin login
+                </button>
+              </div>
+            </div>
+            <label class="device-search">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="visually-hidden">Search device listings</span>
+              <input type="search" data-device-search placeholder="Search by phone, laptop, title, condition..." autocomplete="off">
+            </label>
+            <div class="device-listings-grid" data-device-listings>
+              <div class="device-empty-state">
+                <i class="bi bi-phone"></i>
+                <p>No listings yet. Check back soon.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand brand-light" href="index.html"><span class="brand-mark">S</span><span>Syed Mahmud<span class="brand-dot">.</span></span></a>
+        <p>Thoughtful digital design, made with care in Feni, Bangladesh.</p>
+      </div>
+      <div class="footer-links">
+        <h2>Explore</h2>
+        <a href="about.html">About</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="products.html">Products</a>
+        <a href="services.html">Services</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="footer-links">
+        <h2>Say hello</h2>
+        <a href="mailto:syedmahmud530@gmail.com">syedmahmud530@gmail.com</a>
+        <a href="tel:+8801895282867">+880 1895-282867</a>
+        <a href="https://wa.me/8801895282867" target="_blank" rel="noopener">WhatsApp: +880 1895-282867</a>
+        <p>Feni Sadar, Feni, Bangladesh</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© <span data-current-year>2026</span> Syed Mahmud. All rights reserved.</p>
+      <p><i class="bi bi-clock"></i> <span data-live-time>Local time loading…</span></p>
+    </div>
+  </footer>
+</body>
+
+</html>
